@@ -28,7 +28,7 @@
 
 ## Инструменты iPhone и сборка
 
-ipatool основан на стабильном Sorvigolova/ipatool 1.3.4 с нашими защитными изменениями (1.3.4.1). Device-tools 1.0.9 использует libplist 2.8.1, libtatsu 1.1.1, закреплённые исходники, проверенный патч чтения placeholder и собственный ipa-device-events; версии источников и проверенных стабильных релизов перечислены в Tools/DeviceTools/pins.json и stable.json.
+ipatool основан на стабильном Sorvigolova/ipatool 1.3.5 с нашими защитными изменениями (1.3.5.1). Device-tools 1.0.9 использует libplist 2.8.1, libtatsu 1.1.1, закреплённые исходники, проверенный патч чтения placeholder и собственный ipa-device-events; версии источников и проверенных стабильных релизов перечислены в Tools/DeviceTools/pins.json и stable.json.
 
 Нативные зависимости MSYS2 устанавливаются сборкой через pacman с обновлением базы; точные установленные версии записываются в msys2-packages.txt исходного архива комплекта. Тег msys2/setup-msys2@v2 на момент проверки указывает на 2.34.0. Остальные GitHub Actions уже актуальны.
 

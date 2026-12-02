@@ -97,7 +97,7 @@ def patch_raw_ipa_cache(main, store, upstream_tag):
   download:             -b/--bundle-id""")
     transfer = """    int64_t rangeStart = file_size(tmpDest);
     m_http.download(downloadURL, tmpDest, rangeStart, progress);"""
-    if upstream_tag == '1.3.4':
+    if upstream_tag in ('1.3.4', '1.3.5'):
         transfer = """    // Large files download over several connections; falls back to the
     // single-connection resumable path when that isn't possible.
     if (m_http.download_parallel(downloadURL, tmpDest, progress,
@@ -144,8 +144,9 @@ def patch(root, pin_file=None):
     pins = json.loads(Path(pin_file or Path(__file__).with_name('pins.json')).read_text())
     native = 'upstream_tag' in pins
     for name, expected in pins['files'].items():
-        content = (root/name).read_text(encoding='utf-8')
-        if hashlib.sha256(content.encode()).hexdigest() != expected:
+        source = root / name
+        content = source.read_bytes() if name.startswith('binary_assets/') else source.read_text(encoding='utf-8').encode()
+        if hashlib.sha256(content).hexdigest() != expected:
             raise ValueError('Unreviewed source: ' + name)
     start, opening, end = function_span(main, 'static bool silent_relogin(')
     main = main[:opening+1] + '\n    (void)acc; (void)passphrase;\n    return false; // Never send a saved password during a download.\n' + main[end-1:]
@@ -156,7 +157,7 @@ def patch(root, pin_file=None):
     store = replace_once(store, 'acc.password.set(       password);', 'acc.password.set(""); // Never retain the Apple password in the saved session.')
     if native:
         store = patch_store_adi(store)
-        if pins['upstream_tag'] in ('1.3.2', '1.3.4'):
+        if pins['upstream_tag'] in ('1.3.2', '1.3.4', '1.3.5'):
             store = replace_once(store, '    m_http.clear_cookies();',
                                  '    // Keep the challenge cookies while submitting the requested 2FA code.\n'
                                  '    if (authCode.empty()) m_http.clear_cookies();')

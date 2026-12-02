@@ -33,8 +33,9 @@ namespace IpaDesktop
                 {
                     var result = await tool.RunAsync(new[] { "get-version-metadata", "-i", appId, "--external-version-id", row.ID }, timeout.Token, false);
                     ToolResponse.Ensure(result); var data = ToolResponse.Object(result.Output);
-                    row.Version = ToolResponse.Get(data, "displayVersion") as string ?? "не указана";
-                    row.MinimumOS = ToolResponse.Get(data, "minimumOSVersion") as string ?? "не указана";
+                    row.Version = ToolResponse.MetadataText(data, "displayVersion");
+                    row.ReleaseDate = ToolResponse.MetadataText(data, "releaseDate");
+                    row.MinimumOS = ToolResponse.MetadataText(data, "minimumOSVersion");
                     var platforms = ToolResponse.Get(data, "supportedPlatforms") as object[];
                     row.Platforms = platforms == null ? "не указаны" : String.Join(", ", platforms.OfType<string>().Where(x => !String.IsNullOrWhiteSpace(x)).Distinct());
                     if (String.IsNullOrWhiteSpace(row.Platforms)) row.Platforms = "не указаны";

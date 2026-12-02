@@ -32,9 +32,10 @@ namespace IpaDesktop
             var grid = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, SelectionMode = DataGridSelectionMode.Extended, ItemsSource = Model.Versions.Items };
             grid.Columns.Add(new DataGridTextColumn { Header = "ID версии", Binding = ViewBindings.Create(ViewBindings.Property(nameof(AppVersionRow.ID), (AppVersionRow row) => row.ID)), Width = new DataGridLength(135) });
             grid.Columns.Add(new DataGridTextColumn { Header = "Версия", Binding = ViewBindings.Create(ViewBindings.Property(nameof(AppVersionRow.Version), (AppVersionRow row) => row.Version)), Width = new DataGridLength(100) });
+            grid.Columns.Add(new DataGridTextColumn { Header = "Дата версии", Binding = ViewBindings.Create(ViewBindings.Property(nameof(AppVersionRow.ReleaseDate), (AppVersionRow row) => row.ReleaseDate)), Width = new DataGridLength(180) });
             grid.Columns.Add(new DataGridTextColumn { Header = "Мин. ОС", Binding = ViewBindings.Create(ViewBindings.Property(nameof(AppVersionRow.MinimumOS), (AppVersionRow row) => row.MinimumOS)), Width = new DataGridLength(90) });
             grid.Columns.Add(new DataGridTextColumn { Header = "Платформы", Binding = ViewBindings.Create(ViewBindings.Property(nameof(AppVersionRow.Platforms), (AppVersionRow row) => row.Platforms)), Width = new DataGridLength(135) });
-            grid.Columns.Add(new DataGridTextColumn { Header = "Состояние", Binding = ViewBindings.Create(ViewBindings.Property(nameof(AppVersionRow.State), (AppVersionRow row) => row.State)), Width = new DataGridLength(280) });
+            grid.Columns.Add(new DataGridTextColumn { Header = "Состояние", Binding = ViewBindings.Create(ViewBindings.Property(nameof(AppVersionRow.State), (AppVersionRow row) => row.State)), MinWidth = 160, Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
             Grid.SetRow(grid, 1); layout.Children.Add(grid);
             var input = new DockPanel { Margin = new Thickness(0, 12, 0, 0) };
             var insert = AppDialogs.Action("Добавить ID в таблицу", IconKind.Plus); insert.Margin = new Thickness(8, 0, 0, 0); DockPanel.SetDock(insert, Dock.Right); input.Children.Add(insert);

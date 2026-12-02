@@ -114,10 +114,11 @@ internal static class PublishedSmoke
             if(!desktop.C<Button>("AccountInfo").IsEffectivelyVisible)throw new Exception("Published More menu lost its actions.");
             more.Flyout.Hide();
             // Exercise compiled dialog bindings in the trimmed shipping binary.
-            using(var versions=new AppVersionWindow(window,"Smoke","123",new(){new AppVersionRow{ID="100",Version="1.2.3"}},engine.AppVersions,default))
+            using(var versions=new AppVersionWindow(window,"Smoke","123",new(){new AppVersionRow{ID="100",Version="1.2.3",ReleaseDate="2026-11-24T11:22:30Z"}},engine.AppVersions,default))
             {
                 var pending=versions.Window.ShowDialog<bool>(window);await Task.Delay(100);
                 if(!versions.Window.GetVisualDescendants().OfType<TextBlock>().Any(x=>x.Text=="1.2.3"))throw new Exception("Published version table binding was trimmed.");
+                if(!versions.Window.GetVisualDescendants().OfType<TextBlock>().Any(x=>x.Text=="2026-11-24T11:22:30Z"))throw new Exception("Published version date binding was trimmed.");
                 versions.Window.GetVisualDescendants().OfType<TextBox>().Single(x => x.PlaceholderText?.StartsWith("ID версий") == true).Text = "200";
                 await versions.Model.InsertCommand.ExecuteAsync();
                 if(!versions.Model.Versions.Items.Any(x => x.ID == "200"))throw new Exception("Published manual version input did not update.");

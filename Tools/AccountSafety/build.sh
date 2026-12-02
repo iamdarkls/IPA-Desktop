@@ -40,7 +40,7 @@ find "$build_root" -type f \( -name LICENSE -o -name COPYING -o -name LICENSE.tx
   mkdir -p "$stage/LICENSES/build/$(dirname "$relative")"
   cp "$file" "$stage/LICENSES/build/$relative"
 done
-# Source distribution includes the reviewed patch and all embedded upstream SAP assets.
+# Source distribution includes the reviewed patch and all embedded upstream AppleMediaServices assets.
 mkdir -p "$root/artifacts/guarded-engine/source-release/AccountSafety"
 cp -r Tools/AccountSafety/. "$root/artifacts/guarded-engine/source-release/AccountSafety/"
 cp -r "$source_root" "$root/artifacts/guarded-engine/source-release/ipatool"

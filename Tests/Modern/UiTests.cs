@@ -533,6 +533,7 @@ public sealed class UiTests(DesktopUiSession session)
    var grid=dialog.Window.GetLogicalDescendants().OfType<DataGrid>().Single();grid.SelectedItems.Add(rows[0]);grid.SelectedItems.Add(rows[1]);
    var details=dialog.Window.GetLogicalDescendants().OfType<Button>().Single(x=>Equals(x.Content,"Получить сведения"));details.Command.Execute(null);
    await Wait(()=>details.IsEnabled);Assert.Equal(2,grid.SelectedItems.Count);Assert.Equal("2.0",rows[0].Version);
+   Assert.Equal("2026-11-24T11:22:30Z",rows[0].ReleaseDate);Assert.Equal("не указана",rows[1].ReleaseDate);
    dialog.Model.AddCommand.Execute(null);
    Assert.True(await result);Assert.Equal(2,dialog.SelectedIDs.Count);
   }

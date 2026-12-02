@@ -112,7 +112,14 @@ public sealed class VersionTool : IAppToolClient {
  public readonly List<string[]> Calls=new List<string[]>();
  public Task<Result> RunAsync(string[] args,CancellationToken ct,bool publish){
   ct.ThrowIfCancellationRequested();Calls.Add(args);if(publish)throw new Exception("Version query published raw data");
-  return Task.FromResult(new Result{Code=0,Output=args[0]=="list-versions"?"{\"externalVersionIdentifiers\":[\"100\",\"200\",\"200\"]}":"{\"displayVersion\":\"2.0\",\"minimumOSVersion\":\"16.0\",\"supportedPlatforms\":[\"iPhoneOS\"]}"});
+  var output = args[0] switch
+  {
+   "list-versions" => """{"externalVersionIdentifiers":["100","200","200"]}""",
+   "get-version-metadata" when args[^1] == "200" => """{"displayVersion":"2.0","releaseDate":"2026-11-24T11:22:30Z","minimumOSVersion":"16.0","supportedPlatforms":["iPhoneOS"]}""",
+   "get-version-metadata" => "{}",
+   _ => throw new InvalidOperationException("Unexpected version command")
+  };
+  return Task.FromResult(new Result { Code = 0, Output = output });
  }
 }
 public static class WifiVersionContract {

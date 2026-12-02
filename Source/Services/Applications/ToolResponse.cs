@@ -45,11 +45,6 @@ namespace IpaDesktop
         /// <summary>Необязательные поля ipatool 1.1.9/1.2.0: отсутствие данных не означает совместимость с любой ОС.</summary>
         public static string VersionMetadataText(Dictionary<string, object> data)
         {
-            Func<string, string> value = key =>
-            {
-                var text = Get(data, key) as string;
-                return String.IsNullOrWhiteSpace(text) ? "не указана" : text.Trim();
-            };
             var raw = Get(data, "supportedPlatforms") as object[];
             var platforms = (raw ?? new object[0]).OfType<string>().Where(x => !String.IsNullOrWhiteSpace(x))
                 .Select(x => x.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Select(x =>
@@ -58,10 +53,15 @@ namespace IpaDesktop
                     if (String.Equals(x, "MacOSX", StringComparison.OrdinalIgnoreCase) || String.Equals(x, "macOS", StringComparison.OrdinalIgnoreCase)) return "macOS";
                     return x;
                 }).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-            return "Версия: " + value("displayVersion") + Environment.NewLine +
-                "Дата выпуска: " + value("releaseDate") + Environment.NewLine +
-                "Минимальная версия ОС: " + value("minimumOSVersion") + Environment.NewLine +
+            return "Версия: " + MetadataText(data, "displayVersion") + Environment.NewLine +
+                "Дата версии: " + MetadataText(data, "releaseDate") + Environment.NewLine +
+                "Минимальная версия ОС: " + MetadataText(data, "minimumOSVersion") + Environment.NewLine +
                 "Платформы: " + (platforms.Length == 0 ? "не указаны" : String.Join(", ", platforms));
+        }
+        internal static string MetadataText(Dictionary<string, object> data, string key)
+        {
+            var text = Get(data, key) as string;
+            return String.IsNullOrWhiteSpace(text) ? "не указана" : text.Trim();
         }
         public static object Get(Dictionary<string, object> d, string key)
         {
