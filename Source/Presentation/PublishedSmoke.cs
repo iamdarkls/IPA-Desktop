@@ -23,7 +23,8 @@ internal static class PublishedSmoke
         }
     }
 
-    internal static async Task Run(Desktop desktop, Engine engine, string directory)
+    internal static async Task Run(Desktop desktop, Engine engine, string directory,
+        IClassicDesktopStyleApplicationLifetime lifetime)
     {
         var window=desktop.Window;
         try
@@ -139,12 +140,12 @@ internal static class PublishedSmoke
                 login.Window.Close();await pending;
             }
             File.WriteAllText(Path.Combine(directory,"smoke-ok.txt"),"PASS: published Avalonia startup, settings/sets migration, generated JSON, compiled dialog bindings, private login UI, search, operation queue, More menu and journal window");
-            ((IClassicDesktopStyleApplicationLifetime)App.Current.ApplicationLifetime).Shutdown(0);
+            lifetime.Shutdown(0);
         }
         catch(Exception error)
         {
             File.WriteAllText(Path.Combine(directory,"smoke-error.txt"),error.ToString());
-            ((IClassicDesktopStyleApplicationLifetime)App.Current.ApplicationLifetime).Shutdown(1);
+            lifetime.Shutdown(1);
         }
     }
 }

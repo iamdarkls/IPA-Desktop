@@ -39,7 +39,7 @@ public sealed partial class App : Application
                 var engine = new Engine(Program.SmokeDirectory);
                 var view = new Desktop(engine, false);
                 desktop.MainWindow = view.Window;
-                view.Window.Opened += async delegate { await PublishedSmoke.Run(view, engine, Program.SmokeDirectory); };
+                view.Window.Opened += async delegate { await PublishedSmoke.Run(view, engine, Program.SmokeDirectory, desktop); };
             }
         }
         base.OnFrameworkInitializationCompleted();

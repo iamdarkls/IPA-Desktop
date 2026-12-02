@@ -1,25 +1,26 @@
 # Зависимости и ограничения совместимости
 
-Проверено 15 ноября 2026 года. В рабочей версии закреплены стабильные пакеты, успешно прошедшие сборку и проверки приложения. Версии задаются в IPA-Desktop.csproj и Tests/Modern/IPA-Desktop.Tests.csproj.
+Проверено 2 декабря 2026 года. Версии закреплены в IPA-Desktop.csproj и Tests/Modern/IPA-Desktop.Tests.csproj.
 
 | Компонент | Версия |
 |---|---|
 | .NET SDK / runtime | 11.0.100 / 11.0.0 |
-| Avalonia / Desktop / Inter / Fluent / Headless | 12.1.6 |
+| Avalonia / Desktop / Inter / Fluent / Headless | 12.2.1 |
 | Avalonia.Controls.DataGrid | 12.1.2 |
-| SkiaSharp и нативные пакеты | 4.156.1 |
-| HarfBuzzSharp и нативные пакеты | 14.4.0.101 |
+| SkiaSharp и нативные пакеты | 4.158.0 |
+| HarfBuzzSharp и нативные пакеты | 15.0.0 |
 | MicroCom.Runtime | 0.11.7 |
 | Tmds.DBus.Protocol | 0.95.2 |
 | System.ServiceProcess.ServiceController / System.Windows.Extensions | 11.0.0 |
 | Microsoft.NET.Test.Sdk / xunit.runner.visualstudio | 18.12.0 / 4.0.1 |
 | xunit.v3 / Microsoft.Testing.Platform | 4.0.3 / 2.5.2 |
 | xunit.analyzers | 2.3.0 |
+| Microsoft.Extensions.TimeProvider.Testing | 11.0.1 |
 | actions/setup-dotnet | 6.1.0 |
 
 ## Проверенные исключения
 
-**UI-тесты с xUnit 4:** коллекция Desktop UI запускает тесты через `HeadlessUnitTestSession` из `Avalonia.Headless`. Диспетчер выполняет тест и завершает отложенные операции интерфейса до закрытия приложения. `Avalonia.Headless.XUnit 12.1.6` использует старый API обнаружения тестов xUnit 3.
+**UI-тесты с xUnit 4:** коллекция Desktop UI запускает тесты через `HeadlessUnitTestSession` из `Avalonia.Headless`. Диспетчер выполняет тест и завершает отложенные операции интерфейса до закрытия приложения. `Avalonia.Headless.XUnit` использует старый API обнаружения тестов xUnit 3.
 
 **Avalonia.Angle.Windows.Natives:** версия 2.2.0.20230930 снята с публикации в NuGet (listed=false). Более высокий номер из flat-container не означает актуальный рекомендуемый выпуск. Используется пакет 2.1.27548.20260419, который выбирает Avalonia; стандартный аудит NuGet не предлагает его обновлять.
 
@@ -29,7 +30,7 @@
 
 ipatool основан на стабильном Sorvigolova/ipatool 1.3.4 с нашими защитными изменениями (1.3.4.1). Device-tools 1.0.9 использует libplist 2.8.1, libtatsu 1.1.1, закреплённые исходники, проверенный патч чтения placeholder и собственный ipa-device-events; версии источников и проверенных стабильных релизов перечислены в Tools/DeviceTools/pins.json и stable.json.
 
-Нативные зависимости MSYS2 устанавливаются сборкой через pacman с обновлением базы; точные установленные версии записываются в msys2-packages.txt исходного архива комплекта. Тег msys2/setup-msys2@v2 на момент проверки указывает на 2.33.0. Остальные GitHub Actions уже актуальны.
+Нативные зависимости MSYS2 устанавливаются сборкой через pacman с обновлением базы; точные установленные версии записываются в msys2-packages.txt исходного архива комплекта. Тег msys2/setup-msys2@v2 на момент проверки указывает на 2.34.0. Остальные GitHub Actions уже актуальны.
 
 ## Повторная проверка
 
