@@ -513,10 +513,25 @@ public sealed class UiTests(DesktopUiSession session)
   {
    var service=new WindowLoginService();using var login=new AppleLoginWindow(owner,service,CancellationToken.None);
    var result=login.Window.ShowDialog<bool>(owner);
-   login.EmailBox.Text="fixture@example.com";login.PasswordBox.Text="Fixture-secret";login.SubmitButton.Command.Execute(null);
+   login.EmailBox.Text="fixture@example.com";login.PasswordBox.Text="Fixture-secret";
+   var visibility = Find<Button>(login.Window, "AppleLoginPasswordVisibility");
+   Assert.False(login.PasswordBox.RevealPassword);
+   Assert.Equal("Показать пароль", visibility.Content);
+   Click(login.Window, "AppleLoginPasswordVisibility");
+   Assert.True(login.PasswordBox.RevealPassword);
+   Assert.Equal("Скрыть пароль", visibility.Content);
+   Assert.Equal("Fixture-secret", login.PasswordBox.Text);
+   Click(login.Window, "AppleLoginPasswordVisibility");
+   Assert.False(login.PasswordBox.RevealPassword);
+   Click(login.Window, "AppleLoginPasswordVisibility");
+   login.SubmitButton.Command.Execute(null);
    Assert.Equal("",login.PasswordBox.Text);Assert.NotEqual('\0',login.PasswordBox.PasswordChar);
+   Assert.False(login.PasswordBox.RevealPassword);
+   Assert.Equal("Показать пароль", visibility.Content);
    await login.Model.Attempt;await Wait(()=>login.Status.Text.ToLowerInvariant().Contains("повтор"));
    login.PasswordBox.Text="Fixture-secret";login.SubmitButton.Command.Execute(null);await Wait(()=>login.CodeBox.IsVisible&&login.SubmitButton.IsEnabled);
+   Assert.False(visibility.IsEffectivelyVisible);
+   Assert.False(login.CodeBox.RevealPassword);
    login.CodeBox.Text="12";login.SubmitButton.Command.Execute(null);await Wait(()=>login.Status.Text.Contains("шесть"));
    login.CodeBox.Text="123456";login.SubmitButton.Command.Execute(null);Assert.Equal("",login.CodeBox.Text);
    Assert.True(await result);Assert.Equal("fixture@example.com",login.SignedInEmail);Assert.Equal("",login.PasswordBox.Text);
