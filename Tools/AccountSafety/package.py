@@ -21,7 +21,7 @@ finally:
     script.unlink(missing_ok=True)
 if output!='IPA-DESKTOP-AUTH-SAFETY/1': raise RuntimeError('Wrong auth safety profile')
 imports=subprocess.check_output(['objdump','-p',str(exe)],text=True)
-system={'advapi32.dll','bcrypt.dll','crypt32.dll','cryptbase.dll','gdi32.dll','iphlpapi.dll','kernel32.dll','msvcrt.dll','ncrypt.dll','normaliz.dll','ntdll.dll','ole32.dll','oleaut32.dll','secur32.dll','shell32.dll','shlwapi.dll','ucrtbase.dll','user32.dll','version.dll','winmm.dll','ws2_32.dll','wldap32.dll'}
+system={'advapi32.dll','bcrypt.dll','crypt32.dll','cryptbase.dll','gdi32.dll','iphlpapi.dll','kernel32.dll','msvcrt.dll','ncrypt.dll','normaliz.dll','ntdll.dll','ole32.dll','oleaut32.dll','secur32.dll','shell32.dll','shlwapi.dll','ucrtbase.dll','user32.dll','version.dll','winhttp.dll','winmm.dll','ws2_32.dll','wldap32.dll'}
 for name in re.findall(r'DLL Name: (\S+)',imports):
     if name.lower() not in system and not name.lower().startswith(('api-ms-win-','ext-ms-win-')):
         raise RuntimeError('Engine depends on non-system DLL: '+name)

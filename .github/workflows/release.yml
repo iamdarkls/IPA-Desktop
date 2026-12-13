@@ -75,6 +75,7 @@ jobs:
         if: runner.os == 'macOS' && needs.prepare.outputs.package == 'true' && steps.native.outputs.ready != 'true'
         env:
           HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_UPGRADE: '1'
         run: brew install autoconf automake libtool pkgconf cmake ninja openssl@3 libzip minizip nlohmann-json dylibbundler
       - name: Build changed native inputs
         if: runner.os != 'Windows' && needs.prepare.outputs.package == 'true' && steps.native.outputs.ready != 'true'
