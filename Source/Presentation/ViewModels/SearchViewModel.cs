@@ -43,13 +43,13 @@ namespace IpaDesktop
                 int request = searchSession.Revision;
                 Work("Поиск приложений…", async delegate (CancellationToken ct)
                 {
-                    if (query.All(Char.IsDigit))
+                    if (AppStoreReference.TryGetId(query, out var id))
                     {
                         if (searchSession.IsCurrent(request)) Apps.Items = new[]
                         {
                             new AppRow
                             {
-                                Name = "Приложение по ID " + query, ID = query
+                                Name = "Приложение по ID " + id, ID = id
                             }
                         };
                     }
@@ -82,6 +82,13 @@ namespace IpaDesktop
                     }
                     if (searchSession.IsCurrent(request)) Apps.SelectedIndex = 0;
                 });
+            });
+            AddReferencesCommand = Command(() =>
+            {
+                var added = chosen.AddMissing(AppStoreReference.ParseList(References));
+                References = "";
+                RefreshChosen();
+                desktop.Status = added == 0 ? "Эти приложения уже в списке." : "Добавлено приложений: " + added;
             });
             Apps.SelectionChanged += delegate
             {

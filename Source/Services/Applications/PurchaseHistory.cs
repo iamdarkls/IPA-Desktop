@@ -9,6 +9,11 @@ namespace IpaDesktop;
 public sealed class PurchaseHistory : IPurchaseHistory
 {
     readonly IAppToolClient client;
+    static readonly HashSet<string> OtherPurchases = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "AudioBook", "Book", "In-App Purchase", "Movie", "Playlist", "Ringtone",
+        "Song", "Subscription", "TopUp", "TV Episode", "TV Season", "Video"
+    };
     public PurchaseHistory(IAppToolClient client) => this.client=client;
     public async Task<List<LibraryApp>> LoadAsync(int? year, bool all, CancellationToken ct)
     {
@@ -25,6 +30,6 @@ public sealed class PurchaseHistory : IPurchaseHistory
         return values.OfType<Dictionary<string,object>>().Select(row=>new LibraryApp{
             Name=Convert.ToString(ToolResponse.Get(row,"name")),ID=Convert.ToString(ToolResponse.Get(row,"id")),
             Kind=Convert.ToString(ToolResponse.Get(row,"kind")),Date=Convert.ToString(ToolResponse.Get(row,"purchaseDate"))
-        }).Where(x=>!String.IsNullOrWhiteSpace(x.ID)).GroupBy(x=>(x.ID,x.Kind)).Select(g=>g.OrderByDescending(x=>x.Date).First()).ToList();
+        }).Where(x => !String.IsNullOrWhiteSpace(x.ID) && !OtherPurchases.Contains(x.Kind.Trim())).GroupBy(x=>(x.ID,x.Kind)).Select(g=>g.OrderByDescending(x=>x.Date).First()).ToList();
     }
 }

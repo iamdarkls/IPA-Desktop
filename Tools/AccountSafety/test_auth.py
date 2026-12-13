@@ -207,6 +207,53 @@ def test_raw_ipa_cache(root):
         subprocess.run([str(binary), str(folder)], check=True, timeout=15)
 
 
+def test_account_adi(root):
+    main = (Path(root)/'main.cpp').read_text(encoding='utf-8')
+    if 'static std::string account_adi_profile(' not in main:
+        return
+    start, _, _ = function_span(main, 'static std::string account_adi_profile(')
+    _, _, end = function_span(main, 'static std::string account_adi_path(')
+    fixture = r'''
+#include <cassert>
+#include <cstdint>
+#include <string>
+#include <vector>
+// The real digest is supplied by the engine's crypto library.
+namespace sha2 {
+std::vector<uint8_t> digest(const std::string& value) {
+    std::vector<uint8_t> digest(32);
+    for (size_t i = 0; i < value.size(); ++i)
+        digest[i % digest.size()] ^= value[i];
+    return digest;
+}
+}
+const std::string CONFIG_DIR = "fixture";
+''' + main[start:end] + r'''
+int main() {
+    const auto first = account_adi_profile("First@Example.com");
+    const auto second = account_adi_profile("second@example.com");
+    assert(first == account_adi_profile("first@example.com"));
+    assert(account_adi_path(first).starts_with("fixture/adi-state-"));
+    assert(!account_adi_path(second).empty() && account_adi_path(first) != account_adi_path(second));
+    assert(account_adi_path("").empty());
+    assert(account_adi_path("../" + std::string(61, 'a')).empty());
+}
+'''
+    login_start, _, login_end = function_span(main, 'static void cmd_login(')
+    login = main[login_start:login_end]
+    assert 'account_adi_profile(email)' in login and 'acc.adiProfile = adiProfile;' in login
+    assert 'j["adiProfile"]          = acc.adiProfile;' in main
+    assert 'acc.adiProfile = account_adi_profile(acc.email);' in main
+    assert 'AppStore store(COOKIE_FILE);' not in main
+    with tempfile.TemporaryDirectory(prefix='ipa-account-adi-') as folder:
+        source, binary = Path(folder)/'adi.cpp', Path(folder)/'adi.exe'
+        source.write_text(fixture, encoding='utf-8')
+        subprocess.run(['g++', '-std=c++20', str(source), '-o', str(binary)], check=True)
+        subprocess.run([str(binary)], check=True, timeout=15)
+    print('PASS: ADI provisioning files are scoped to validated account profiles')
+
+
 if __name__ == '__main__':
     run(sys.argv[1])
     test_raw_ipa_cache(sys.argv[1])
+    test_account_adi(sys.argv[1])

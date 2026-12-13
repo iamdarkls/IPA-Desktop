@@ -120,6 +120,8 @@
                   <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedRight">
                       <StackPanel Spacing="4" MinWidth="240" MaxWidth="340">
+                        <TextBox x:Name="DownloadReferences" PlaceholderText="Ссылки App Store и ID" AcceptsReturn="True" MaxHeight="110" MaxLength="24000" TextWrapping="Wrap" Text="{CompiledBinding Search.References, Mode=TwoWay}" AutomationProperties.Name="Список ссылок App Store и ID" />
+                        <Button Content="Добавить список" ui:ActionIcon.Kind="Plus" Classes="menu-action" Command="{CompiledBinding Search.AddReferencesCommand}" />
                         <Button x:Name="RetryDownloads" ui:ActionIcon.Kind="Refresh" Classes="toolbar menu-action" Padding="8,3" FontSize="12" IsEnabled="{CompiledBinding Search.RetryDownloadsEnabled}" Content="{CompiledBinding Search.RetryDownloadsLabel}" ToolTip.Tip="{CompiledBinding Search.RetryDownloadsTip}" Command="{CompiledBinding Search.RetryDownloadsCommand}" />
                         <Button x:Name="ForgetDownloadErrors" ui:ActionIcon.Kind="Close" Classes="toolbar menu-action" Content="Сбросить ошибки" Padding="8,3" FontSize="12" ToolTip.Tip="Убрать сохранённые ошибки без повторной загрузки" IsEnabled="{CompiledBinding Search.ForgetDownloadErrorsEnabled}" Command="{CompiledBinding Search.ForgetDownloadErrorsCommand}" />
                       </StackPanel>
@@ -425,6 +427,14 @@
                     <Button Content="Очистить кэш" ui:ActionIcon.Kind="Trash" Command="{CompiledBinding ArchiveCache.ClearCommand}" />
                   </WrapPanel>
                   <TextBlock Text="0 отключает кэш и сохраняет архивы. Положительный лимит может удалить старые записи. «Очистить кэш» удаляет только исходные архивы; готовые IPA остаются в библиотеке." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+                </StackPanel>
+              </Border>
+              <Border Background="{DynamicResource SurfaceBrush}" Classes="card" Padding="20" Margin="0,0,0,20">
+                <StackPanel>
+                  <TextBlock Text="Имена файлов IPA" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8" />
+                  <CheckBox Content="Добавлять версию приложения" IsEnabled="{CompiledBinding Updates.CheckGuiUpdatesEnabled}" IsChecked="{CompiledBinding Updates.IpaNameVersion, Mode=TwoWay}" />
+                  <CheckBox Content="Добавлять минимальную версию iOS" IsEnabled="{CompiledBinding Updates.CheckGuiUpdatesEnabled}" IsChecked="{CompiledBinding Updates.IpaNameMinimumOS, Mode=TwoWay}" />
+                  <CheckBox Content="Добавлять App Store ID" IsEnabled="{CompiledBinding Updates.CheckGuiUpdatesEnabled}" IsChecked="{CompiledBinding Updates.IpaNameAppId, Mode=TwoWay}" />
                 </StackPanel>
               </Border>
               <Border Background="{DynamicResource SurfaceBrush}" Classes="card" Padding="20" Margin="0,0,0,20">

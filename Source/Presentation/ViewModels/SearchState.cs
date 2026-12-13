@@ -47,6 +47,9 @@ public sealed partial class SearchViewModel
     public string SearchSet { get => searchSet; set { if (Set(ref searchSet, value)) RefreshCommands(); } }
     bool searchSetEnabled = true;
     public bool SearchSetEnabled { get => searchSetEnabled; set { if (Set(ref searchSetEnabled, value)) RefreshCommands(); } }
+    string references = "";
+    public string References { get => references; set { if (Set(ref references, value)) AddReferencesCommand?.Refresh(); } }
+    public OperationCommand AddReferencesCommand { get; private set; }
     public OperationCommand SearchCommand { get; private set; }
     public OperationCommand VersionsCommand { get; private set; }
     public OperationCommand VersionTableCommand { get; private set; }
@@ -60,6 +63,7 @@ public sealed partial class SearchViewModel
     public IEnumerable<string> SearchSetOptions { get => searchSetOptions; set => Set(ref searchSetOptions, value); }
     public override void ConfigureCommands()
     {
+        AddReferencesCommand?.SetAvailability(() => !busy && !String.IsNullOrWhiteSpace(References));
         SearchCommand?.SetAvailability(() => !busy && SearchEnabled);
         VersionsCommand?.SetAvailability(() => !busy && true);
         VersionTableCommand?.SetAvailability(() => !busy && VersionTableEnabled);
@@ -72,6 +76,7 @@ public sealed partial class SearchViewModel
     }
     public override void RefreshCommands()
     {
+        AddReferencesCommand?.Refresh();
         SearchCommand?.Refresh();
         VersionsCommand?.Refresh();
         VersionTableCommand?.Refresh();

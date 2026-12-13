@@ -15,11 +15,51 @@ public sealed class LibraryAndRecoveryTests
   Assert.NotNull(DeviceApplications.Compare(new IpaDetails(),row));
   Assert.ThrowsAny<Exception>(()=>DeviceApplications.Parse("not XML"));
  }
- [Fact] public void PurchasesKeepAppIdsButDoNotTreatBooksAsApps()
+ [Fact] public void PurchasesKeepAppsAndHideOtherKnownPurchaseTypes()
  {
-  var rows=PurchaseHistory.Parse("{\"apps\":[{\"id\":123,\"name\":\"App\",\"kind\":\"iOS App\",\"purchaseDate\":\"2026-01-01\"},{\"id\":124,\"name\":\"Book\",\"kind\":\"Book\"}]}");
-  Assert.True(rows.Single(x=>x.ID=="123").Downloadable);Assert.False(rows.Single(x=>x.ID=="124").Downloadable);
+  var rows=PurchaseHistory.Parse("{\"apps\":[{\"id\":123,\"name\":\"App\",\"kind\":\"iOS App\",\"purchaseDate\":\"2026-01-01\"},{\"id\":124,\"name\":\"Book\",\"kind\":\"Book\"},{\"id\":125,\"name\":\"Video\",\"kind\":\"Video\"}]}");
+  var row = Assert.Single(rows); Assert.Equal("123", row.ID); Assert.True(row.Downloadable);
  }
+ [Fact] public void PastedAppStoreReferencesPreserveOrderAndRejectOtherHosts()
+ {
+  var rows = AppStoreReference.ParseList("id123, https://apps.apple.com/us/app/fixture/id456?mt=8\n123 789");
+  Assert.Equal(new[] { "123", "456", "789" }, rows.Select(x => x.ID));
+  Assert.Throws<ArgumentException>(() => AppStoreReference.ParseList("123 https://apps.apple.com.example.org/id456"));
+  Assert.Throws<ArgumentException>(() => AppStoreReference.ParseList("123 --purchase"));
+  var queue = new DownloadSelection();
+  queue.AddVariant(rows[0], "200");
+  Assert.Equal(2, queue.AddMissing(rows));
+  Assert.Equal("200", queue.Snapshot()[0].VersionID);
+ }
+
+ [Fact] public async Task DownloadNamesUseArchiveMetadataAndKeepExistingCopies()
+ {
+  using var root = new TempFolder();
+  var options = new State { IpaNameAppId = true };
+  var downloads = new ApplicationDownloads(new NamingTool(), root.Path, nameSettings: () => options);
+  var item = new DownloadItem { Name = "Search title", ID = "123" };
+  var token = TestContext.Current.CancellationToken;
+  var first = await downloads.DownloadFileAsync(item, token);
+  var second = await downloads.DownloadFileAsync(item, token);
+  Assert.Equal("Fixture App — 1.2 — iOS 17.0+ — 123.ipa", Path.GetFileName(first));
+  Assert.Equal("Fixture App — 1.2 — iOS 17.0+ — 123 (2).ipa", Path.GetFileName(second));
+  Assert.True(File.Exists(first));
+  options.IpaNameAppId = options.IpaNameVersion = options.IpaNameMinimumOS = false;
+  Assert.Equal("Fixture App.ipa", Path.GetFileName(await downloads.DownloadFileAsync(item, token)));
+ }
+
+ sealed class NamingTool : IAppToolClient
+ {
+  public Task<Result> RunAsync(string[] args, CancellationToken ct, bool publish)
+  {
+   ct.ThrowIfCancellationRequested();
+   using var zip = System.IO.Compression.ZipFile.Open(args[Array.IndexOf(args, "-o") + 1], System.IO.Compression.ZipArchiveMode.Create);
+   using var writer = new StreamWriter(zip.CreateEntry("Payload/Fixture.app/Info.plist").Open());
+   writer.Write("<plist><dict><key>CFBundleName</key><string>Fixture App</string><key>CFBundleShortVersionString</key><string>1.2</string><key>MinimumOSVersion</key><string>17.0</string></dict></plist>");
+   return Task.FromResult(new Result { Code = 0, Output = "{\"success\":true}" });
+  }
+ }
+
  [Fact] public void QueueRoundTripPreservesIdentityAndConvertsRunningToUncertainWithoutResuming()
  {
   using var root=new TempFolder();var store=new QueueArchiveStore(root.Path);var queue=new OperationQueueViewModel();

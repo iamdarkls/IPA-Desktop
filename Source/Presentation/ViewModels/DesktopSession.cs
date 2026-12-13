@@ -95,6 +95,9 @@ public sealed partial class DesktopViewModel : IDisposable, IAsyncDisposable
         setting = true;
         Updates.CheckGuiUpdates = settings.Settings.CheckGuiUpdates;
         Updates.SoundsEnabled = settings.Settings.SoundsEnabled;
+        Updates.IpaNameVersion = settings.Settings.IpaNameVersion;
+        Updates.IpaNameMinimumOS = settings.Settings.IpaNameMinimumOS;
+        Updates.IpaNameAppId = settings.Settings.IpaNameAppId;
         Updates.AutoUpdate = settings.Settings.AutoUpdate;
         Updates.AutoUpdateDeviceTools = settings.Settings.AutoUpdateDeviceTools;
         Updates.DeviceToolsVersion = (!RuntimePlatform.Windows ? "Встроенный комплект: " : settings.Settings.DeviceSource == EngineUpdater.DeviceRepository ? "Наш комплект: " : "Прежний комплект: ") + (settings.Settings.DeviceVersion ?? (settings.Settings.Source == null ? settings.Settings.Version : null) ?? "не установлен");

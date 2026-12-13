@@ -1,4 +1,4 @@
-# ipatool-guard 1.3.8.1 · Windows x64
+# ipatool-guard 1.3.8.2 · Windows x64
 
 Built from the complete [Sorvigolova/ipatool 1.3.8 release](https://github.com/Sorvigolova/ipatool/releases/tag/v1.3.8). Uses upstream's Catalina AppleMediaServices backend and bundled CoreADI, including provisioning and machine sync. No patch from PR #5, Android package download, or previous helper state is needed.
 

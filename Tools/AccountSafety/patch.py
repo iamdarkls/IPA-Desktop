@@ -151,6 +151,67 @@ def patch_download_progress(main):
 """ + main[end:]
 
 
+def patch_account_adi(main, store, header, account_header):
+    account_header = replace_once(account_header, '    std::string   fserial;', '    std::string   fserial;\n    std::string   adiProfile;')
+    header = replace_once(header, '    // The ADI state (store AMD proof) lives next to the cookie file.\n'
+                          '    explicit AppStore(const std::string& cookieFile = "")\n'
+                          '        : m_http(cookieFile) { init_store_adi(cookieFile); }',
+                          '    explicit AppStore(const std::string& cookieFile = "", const std::string& adiPath = "")\n'
+                          '        : m_http(cookieFile) { init_store_adi(adiPath); }')
+    header = replace_once(header, 'void init_store_adi(const std::string& cookieFile);',
+                          'void init_store_adi(const std::string& adiPath);')
+    start = store.index('void AppStore::init_store_adi(')
+    end = store.index('    // With --debug:', start)
+    store = store[:start] + """void AppStore::init_store_adi(const std::string& adiPath) {
+    m_adiStatePath = adiPath;
+    std::error_code ec;
+    m_adiStateExisted = !adiPath.empty() && std::filesystem::exists(ipt::fs_path(adiPath), ec);
+
+""" + store[end:]
+    main = replace_once(main, '#include "aes.h"', '#include "sha2.h"\n#include "aes.h"')
+    main = replace_once(main, '// Ensure ~/.ipatool/ exists', """static std::string account_adi_profile(std::string login) {
+    for (auto& ch : login)
+        if (ch >= 'A' && ch <= 'Z') ch += 'a' - 'A';
+    std::string profile;
+    constexpr char hex[] = "0123456789abcdef";
+    for (const auto byte : sha2::digest(login)) {
+        profile += hex[byte >> 4];
+        profile += hex[byte & 15];
+    }
+    return profile;
+}
+
+static std::string account_adi_path(const std::string& profile) {
+    if (profile.size() != 64 || profile.find_first_not_of("0123456789abcdef") != std::string::npos)
+        return {};
+    return CONFIG_DIR + "/adi-state-" + profile;
+}
+
+// Ensure ~/.ipatool/ exists""")
+    main = replace_once(main, '    j["fserial"]             = std::string(acc.fserial);',
+                         '    j["fserial"]             = std::string(acc.fserial);\n    j["adiProfile"]          = acc.adiProfile;')
+    main = replace_once(main, '        acc.fserial             = j.value("fserial", "");',
+                         '        acc.fserial             = j.value("fserial", "");\n'
+                         '        acc.adiProfile          = j.value("adiProfile", "");\n'
+                         '        if (account_adi_path(acc.adiProfile).empty() && !acc.email.empty())\n'
+                         '            acc.adiProfile = account_adi_profile(acc.email);')
+    # Login and 2FA use the same path. The protected session retains the profile
+    # derived from the typed identifier, even if Apple returns a different alias.
+    before, login = main.split('static void cmd_login(', 1)
+    login, after = login.split('static void cmd_search(', 1)
+    login = replace_once(login, '    AppStore store(COOKIE_FILE);',
+                         '    const auto adiProfile = account_adi_profile(email);\n'
+                         '    AppStore store(COOKIE_FILE, account_adi_path(adiProfile));')
+    login = replace_once(login, '            Account acc = store.login(email, password, authCode);',
+                         '            Account acc = store.login(email, password, authCode);\n'
+                         '            acc.adiProfile = adiProfile;')
+    constructor = '    AppStore store(COOKIE_FILE);'
+    if after.count(constructor) != 7:
+        raise ValueError('Review all account-scoped AppStore constructors')
+    after = after.replace(constructor, '    AppStore store(COOKIE_FILE, account_adi_path(acc.adiProfile));')
+    return before + 'static void cmd_login(' + login + 'static void cmd_search(' + after, store, header, account_header
+
+
 def patch(root, pin_file=None):
     root = Path(root)
     main = (root/'main.cpp').read_text(encoding='utf-8')
@@ -183,6 +244,11 @@ def patch(root, pin_file=None):
                                  '            } catch (const PasswordTokenExpired&) {\n                throw;\n' + retry_handler)
         if pins['upstream_tag'] == 'v1.3.8':
             main = patch_download_progress(main)
+            headers = (root/'appstore.h', root/'ipatool.h')
+            main, store, appstore_h, account_h = patch_account_adi(
+                main, store, *(source.read_text(encoding='utf-8') for source in headers))
+            for source, corrected in zip(headers, (appstore_h, account_h)):
+                source.write_text(corrected, encoding='utf-8', newline='\n')
             # Direct mode already exports NO_PROXY=* for curl. Skip PAC discovery too.
             http = replace_once(http,
                                 '        g_proxy       = system_proxy_for_url(url);',

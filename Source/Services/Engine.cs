@@ -132,7 +132,7 @@ namespace IpaDesktop
             LocalFiles = new LocalAppRepository(Downloads);
             AppSets = new AppSetStore(root, Downloads);
             archiveCache = new IpaArchiveCache(settings.Root);
-            ApplicationDownloads = new ApplicationDownloads(tools, Downloads, rawCache: archiveCache.Folder, cacheGiB: () => settings.Settings.IpaCacheGiB);
+            ApplicationDownloads = new ApplicationDownloads(tools, Downloads, rawCache: archiveCache.Folder, cacheGiB: () => settings.Settings.IpaCacheGiB, nameSettings: () => settings.Settings);
         }
         public void Save()
         {

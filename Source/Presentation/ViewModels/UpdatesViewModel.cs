@@ -23,13 +23,16 @@ namespace IpaDesktop
             CheckGuiUpdates = settings.Settings.CheckGuiUpdates;
             PropertyChanged += (_, change) =>
             {
-                if (setting || change.PropertyName is not (nameof(SoundsEnabled) or nameof(CheckGuiUpdates) or nameof(AutoUpdate) or nameof(AutoUpdateDeviceTools))) return;
+                if (setting || change.PropertyName is not (nameof(SoundsEnabled) or nameof(CheckGuiUpdates) or nameof(AutoUpdate) or nameof(AutoUpdateDeviceTools) or nameof(IpaNameVersion) or nameof(IpaNameMinimumOS) or nameof(IpaNameAppId))) return;
                 if (busy) { StateView(); return; }
                 var previous = settings.Settings.Copy();
                 try
                 {
                     settings.Settings.SoundsEnabled = SoundsEnabled; settings.Settings.CheckGuiUpdates = CheckGuiUpdates;
                     settings.Settings.AutoUpdate = AutoUpdate; settings.Settings.AutoUpdateDeviceTools = AutoUpdateDeviceTools;
+                    settings.Settings.IpaNameVersion = IpaNameVersion;
+                    settings.Settings.IpaNameMinimumOS = IpaNameMinimumOS;
+                    settings.Settings.IpaNameAppId = IpaNameAppId;
                     settings.Save();
                 }
                 catch (Exception error) { settings.Settings = previous; StateView(); Error(error); }

@@ -10,6 +10,10 @@ public sealed partial class UpdatesViewModel
     public string DeviceUpdateStatus { get => deviceUpdateStatus; set => Set(ref deviceUpdateStatus, value); }
     public string DeviceReleaseNotes { get => deviceReleaseNotes; set => Set(ref deviceReleaseNotes, value); }
     public void RefreshInstalledTools() => DeviceComponents = toolUpdates.DescribeInstalled();
+    bool ipaNameVersion, ipaNameMinimumOS, ipaNameAppId;
+    public bool IpaNameVersion { get => ipaNameVersion; set => Set(ref ipaNameVersion, value); }
+    public bool IpaNameMinimumOS { get => ipaNameMinimumOS; set => Set(ref ipaNameMinimumOS, value); }
+    public bool IpaNameAppId { get => ipaNameAppId; set => Set(ref ipaNameAppId, value); }
     bool soundsEnabled = false;
     public bool SoundsEnabled { get => soundsEnabled; set { if (Set(ref soundsEnabled, value)) RefreshCommands(); } }
     bool checkGuiUpdates = false;

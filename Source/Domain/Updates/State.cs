@@ -10,6 +10,9 @@ namespace IpaDesktop
             AutoUpdateDeviceTools = true;
             CheckGuiUpdates = true;
         }
+        public bool IpaNameVersion { get; set; } = true;
+        public bool IpaNameMinimumOS { get; set; } = true;
+        public bool IpaNameAppId { get; set; }
         public int IpaCacheGiB { get; set; } = IpaArchiveCache.DefaultGiB;
         public string ProxyMode { get; set; } = "System";
         public string ProxyUrl { get; set; }

@@ -1,8 +1,8 @@
 {
   "repository": "https://github.com/Sorvigolova/ipatool.git",
   "revision": "cf75b4d83cef74f6b0bfc2df8949becc32b52516",
-  "version": "1.3.8.1",
-  "tag": "ipatool-guard-v1.3.8.1",
+  "version": "1.3.8.2",
+  "tag": "ipatool-guard-v1.3.8.2",
   "files": {
     "main.cpp": "dc93446f9894f2e84c2894fb6a6d47aa8a1aaa0bd982c3b8734cd07e21a26768",
     "appstore.cpp": "a74996d5829d97b886ae27b129a7fb299bfc26d0d32ddf83c75250611e440589",
