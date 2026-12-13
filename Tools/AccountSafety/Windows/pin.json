@@ -1,21 +1,21 @@
 {
   "repository": "https://github.com/Sorvigolova/ipatool.git",
-  "revision": "c3757c648a76751b5e69e9376de1437e25ce110c",
-  "version": "1.3.5.1",
-  "tag": "ipatool-guard-v1.3.5.1",
+  "revision": "cf75b4d83cef74f6b0bfc2df8949becc32b52516",
+  "version": "1.3.8.1",
+  "tag": "ipatool-guard-v1.3.8.1",
   "files": {
-    "main.cpp": "b1b975a48c958ea226d09782cc783c270d401be6018963873e09d49a4c5671a3",
-    "appstore.cpp": "330a6382325244c20d8fca3352450f5d74cb060d30a0ef75bf7001cb7cee715a",
-    "http_client.cpp": "aae1fe34d0a49191c48d929fefcc46470cc4abdcc91b6c1bc93e4ba2e40a2bbc",
+    "main.cpp": "dc93446f9894f2e84c2894fb6a6d47aa8a1aaa0bd982c3b8734cd07e21a26768",
+    "appstore.cpp": "a74996d5829d97b886ae27b129a7fb299bfc26d0d32ddf83c75250611e440589",
+    "http_client.cpp": "56977d7af02b6d8e5d486b9d652b5d5d47ca1f3e359f31d43367119ce96127e0",
     "http_client.h": "fcd6672bc534e291cb11e1c1ddecce640cbbee7836eb5cf960f0006485b7d75b",
-    "CMakeLists.txt": "5157cb73c0cfaad73e3ab966e56042210dd14d75df2dd2844f64faf04ffa90f0",
+    "CMakeLists.txt": "de4e9862ffe39955b882939d0e736faabeebf491a65a037e7211c24f88cb9024",
     "CryptoEngine.cpp": "21b879dcba2ad7db8c2fb28b18840b884406e41ca02b7ef50b9f4a6f0e6a2262",
     "CryptoEngine.h": "de57aa4c93315bacac00b80a5c9ffc3543c0900f70dd9c005d3d4e0ee4c27e7b",
     "ShimRuntime.cpp": "6479ced746060fdbdf8d42ff3da0bb1ebc05aea6e2d3472548fb908aea6bca72",
     "ShimRuntime.h": "496c83db6c508c488a5c6820372af216df6f123db64e42efad433c94487f559d",
-    "SapSigner.cpp": "354bed0b4fd6e93b849ed1f84017e47a5d09d28ff8cabebc8175a6cdcdcc0a6e",
+    "SapSigner.cpp": "f59fb35ecbc46c353510816b098e797e485db66f2db16aa98e6fdd90953570b6",
     "SapSigner.h": "70af5e54ba0c8e233c8e8fcb38c6c4996b436dece1b09b9203af1b9962d09a85",
-    "MachImage.cpp": "b07225cda9edebd72ddc771b1e4c611be86961b747a110d2a629483921db8a78",
+    "MachImage.cpp": "bc217a7f8e1eb5bda611fbac32499c00b4b895e40540705e332ff52d9c18bd95",
     "MachImage.h": "7e6904b574169fa6d39bfffea263fbc20a94bce84c2ca93685351f463a1453a4",
     "catalina_symbols.h": "f7e5b5c251cf27b5dc18eca5350d97ce2a1731ab4ddfaef1335c13a41b40558b",
     "binary_embedded_assets.h": "f210946df6a9bb8d89b58d984ff4af26c626b25dbe7f7d43801c3e95a63ddde3",
@@ -24,7 +24,14 @@
     "binary_assets/AppleMediaServices": "c6db774de706cfcb9a833d8ab72a83f796942d615ba12164b31af504bddc265a",
     "binary_assets/CoreADI": "2038e97a33e6d131dc09efd9f8a98ba9bf8693e47953ece49c840ee3d5d6dbc4",
     "binary_assets/CoreFP": "60a233acf7651f44d6a508bb024bc9389407214eeee846f29e90052188cefb7a",
-    "binary_assets/CoreFP.icxs": "2a075902a2984ef1424e39a09653f667bf47374967b1616d3a43f7c645ad3559"
+    "binary_assets/CoreFP.icxs": "2a075902a2984ef1424e39a09653f667bf47374967b1616d3a43f7c645ad3559",
+    "appstore.h": "f396e1f3f4aa310881b01e795900fd6b941c2342a1279e2c71d43fd06d466616",
+    "ipatool.h": "bffcf148528ee478c4bfd32ab265d844ba654fc284cb4860a838ed46f0514649",
+    "apple_pin_ca.h": "4c88c2bfd9a6b38ac2e1d5ae88ef6cada5fad61fd2001a6d65334df1229af223",
+    "system_proxy.cpp": "79d6f7fe38c6cd946d00c68290398fe8b96815322347fe41d1b447e7e2da27c6",
+    "system_proxy.h": "c2132c5abd1332b83224d7fb32edf61f4334d123624074eea3db296c7a0d7e39",
+    "app.manifest.in": "3eed582cc5e9c04d52061c40db9406d531e65271d0f049f5095c7bba8aaf6e26",
+    "version.rc.in": "ddf84dc37773e25dcdfcd62436b1354a51851e046c71c352e208891bf43222fb"
   },
-  "upstream_tag": "1.3.5"
+  "upstream_tag": "v1.3.8"
 }

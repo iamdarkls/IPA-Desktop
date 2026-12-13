@@ -188,7 +188,13 @@ public static class DownloadMeterContract {
   var progress=new QueueProgress();progress.Begin("Скачивание",1,2,"Test");
   Assert(progress.Feed(update.Message),"Measured transfer was not accepted");progress.Feed("PROGRESS:50");
   Assert(progress.Text.Contains("≈")&&progress.Text.Contains("МБ/с")&&Math.Abs(progress.Value-25)<0.01,"Percentage erased measured metrics or changed queue progress");
-  progress.Begin("Установка",1,1,"Test");Assert(!progress.Feed(update.Message),"File-download measurement leaked into install progress");
+  progress.Begin("Скачивание",1,1,"Test");
+  Assert(progress.Feed("PROGRESS:1048576:0")&&progress.Indeterminate&&progress.TransferText.Contains("измерение скорости"),"Unknown total hid received bytes or invented a percentage");
+  Assert(progress.Feed("PROGRESS:2097152:4194304")&&progress.ItemPercent==50&&progress.TransferText.Contains(" / "),"Engine byte counts did not report volume and percentage");
+  Assert(progress.Feed(update.Message)&&progress.TransferText.Contains(" / "),"Temporary file sample replaced engine metrics");
+  Assert(!progress.Feed("PROGRESS:9223372036854775808:100"),"Overflowing byte count was accepted");
+  progress.Begin("Установка",1,1,"Test");
+  Assert(!progress.Feed(update.Message)&&!progress.Feed("PROGRESS:2:4"),"Download measurement leaked into install progress");
   var clock=new Microsoft.Extensions.Time.Testing.FakeTimeProvider();
   var downloads=new ApplicationDownloads(new GrowingDownloadTool{Clock=clock},folder,clock);var messages=new List<string>();
   downloads.Transfer=delegate(string text){lock(messages){messages.Add(text);}};

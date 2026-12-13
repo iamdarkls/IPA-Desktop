@@ -97,7 +97,7 @@ def patch_raw_ipa_cache(main, store, upstream_tag):
   download:             -b/--bundle-id""")
     transfer = """    int64_t rangeStart = file_size(tmpDest);
     m_http.download(downloadURL, tmpDest, rangeStart, progress);"""
-    if upstream_tag in ('1.3.4', '1.3.5'):
+    if upstream_tag in ('1.3.4', '1.3.5', 'v1.3.8'):
         transfer = """    // Large files download over several connections; falls back to the
     // single-connection resumable path when that isn't possible.
     if (m_http.download_parallel(downloadURL, tmpDest, progress,
@@ -107,12 +107,14 @@ def patch_raw_ipa_cache(main, store, upstream_tag):
         int64_t rangeStart = file_size(tmpDest);
         m_http.download(downloadURL, tmpDest, rangeStart, progress);
     }"""
+    apply = '    apply_patches(item, acc, tmpDest, dest, sinfs'
+    apply += ', version);' if upstream_tag == 'v1.3.8' else ');'
     cache_miss_transfer = '\n'.join('    ' + line for line in transfer.splitlines())
     store = replace_once(store, transfer + """
 
     verify_and_report(tmpDest);
 
-    apply_patches(item, acc, tmpDest, dest, sinfs);
+""" + apply + """
     fs::remove(ipt::fs_path(tmpDest));""", """    // Only an authorized, personalized App Store response can unlock reuse
     // of the original CDN bytes. Never cache or reuse a finished IPA.
     const bool licensed = std::any_of(sinfs.begin(), sinfs.end(),
@@ -130,10 +132,23 @@ def patch_raw_ipa_cache(main, store, upstream_tag):
         verify_and_report(tmpDest);
     }
 
-    apply_patches(item, acc, tmpDest, dest, sinfs);
+""" + apply + """
     if (!reused) raw_ipa_cache::remember(tempPath, cacheEntry);
     fs::remove(tempPath);""")
     return main, store
+
+
+def patch_download_progress(main):
+    start = main.index('            // Machine-readable progress for GUI / piped output')
+    end = main.index('            return;', start)
+    return main[:start] + r"""            // Report received bytes even for parallel or size-unknown transfers.
+            const auto now = std::chrono::steady_clock::now();
+            if ((total > 0 && received >= total) || now - lastDraw >= std::chrono::milliseconds(200)) {
+                lastDraw = now;
+                fprintf(stderr, "PROGRESS:%lld:%lld\n", (long long)received, (long long)std::max<int64_t>(0, total));
+                fflush(stderr);
+            }
+""" + main[end:]
 
 
 def patch(root, pin_file=None):
@@ -157,7 +172,7 @@ def patch(root, pin_file=None):
     store = replace_once(store, 'acc.password.set(       password);', 'acc.password.set(""); // Never retain the Apple password in the saved session.')
     if native:
         store = patch_store_adi(store)
-        if pins['upstream_tag'] in ('1.3.2', '1.3.4', '1.3.5'):
+        if pins['upstream_tag'] in ('1.3.2', '1.3.4', '1.3.5', 'v1.3.8'):
             store = replace_once(store, '    m_http.clear_cookies();',
                                  '    // Keep the challenge cookies while submitting the requested 2FA code.\n'
                                  '    if (authCode.empty()) m_http.clear_cookies();')
@@ -166,6 +181,19 @@ def patch(root, pin_file=None):
             retry_handler = '            } catch (const std::exception& e) {\n                if (m_debug) fprintf(stderr, "[DEBUG] kbsync regeneration failed'
             store = replace_once(store, retry_handler,
                                  '            } catch (const PasswordTokenExpired&) {\n                throw;\n' + retry_handler)
+        if pins['upstream_tag'] == 'v1.3.8':
+            main = patch_download_progress(main)
+            # Direct mode already exports NO_PROXY=* for curl. Skip PAC discovery too.
+            http = replace_once(http,
+                                '        g_proxy       = system_proxy_for_url(url);',
+                                '        const char* bypass = std::getenv("no_proxy");\n'
+                                '        if (!bypass || !*bypass) bypass = std::getenv("NO_PROXY");\n'
+                                '        if (bypass && std::strcmp(bypass, "*") == 0) return;\n'
+                                '        g_proxy       = system_proxy_for_url(url);')
+            # The proxy helper can retry on a new route. Password/purchase POSTs get one send.
+            http = replace_once(http,
+                                '        rc = perform_with_proxy_fallback(curl);\n        if (hdrs)',
+                                '        rc = method == "POST" ? curl_easy_perform(curl) : perform_with_proxy_fallback(curl);\n        if (hdrs)')
         main, store = patch_raw_ipa_cache(main, store, pins['upstream_tag'])
         (root/'raw_ipa_cache.h').write_bytes(Path(__file__).with_name('raw_ipa_cache.h').read_bytes())
     else:

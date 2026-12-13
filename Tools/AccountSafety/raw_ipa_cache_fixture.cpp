@@ -41,7 +41,12 @@ struct Http {
     }
 } m_http;
 void apply_patches(int, const Account& acc, const std::string& source,
-                   const std::string& output, const std::vector<Sinf>& sinfs) {
+                   const std::string& output, const std::vector<Sinf>& sinfs, const std::string& displayVersion = "") {
+#ifdef IPA_TEST_DISPLAY_VERSION
+    assert(displayVersion == "1.2.3");
+#else
+    assert(displayVersion.empty());
+#endif
     const auto raw = read(ipt::fs_path(source));
     assert(raw == "original");
     write(ipt::fs_path(output), raw + "|" + acc.name + "|" + sinfs.front().data);
@@ -49,6 +54,7 @@ void apply_patches(int, const Account& acc, const std::string& source,
 void download(const fs::path& output, const Account& acc, const std::vector<Sinf>& sinfs, const std::string& md5Expected) {
     const std::string dest = ipt::to_utf8(output), tmpDest = dest + ".tmp", downloadURL = "fixture";
     const int item = 0, progress = 0;
+    [[maybe_unused]] const std::string version = "1.2.3";
 #ifdef IPA_TEST_PARALLEL_TRANSFER
     const std::int64_t chunkSize = 8;
     const std::vector<std::string> chunkHashes{good};

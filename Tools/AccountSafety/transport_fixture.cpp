@@ -2,6 +2,7 @@
 #include <cassert>
 #include <chrono>
 #include <cstdio>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -11,11 +12,18 @@
 #include <string>
 #include <thread>
 using CURLcode=int;
-constexpr int CURLE_OK=0,CURLE_COULDNT_RESOLVE_HOST=6,CURLE_COULDNT_RESOLVE_PROXY=5,CURLE_OPERATION_TIMEDOUT=28;
+constexpr int CURLE_OK=0,CURLE_COULDNT_RESOLVE_HOST=6,CURLE_COULDNT_RESOLVE_PROXY=5,CURLE_OPERATION_TIMEDOUT=28,CURLE_COULDNT_CONNECT=7,
+  CURLE_PROXY=97;
 enum { CURLOPT_URL,CURLOPT_USERAGENT,CURLOPT_SSL_VERIFYPEER,CURLOPT_CONNECTTIMEOUT,CURLOPT_TIMEOUT,
   CURLOPT_WRITEFUNCTION,CURLOPT_WRITEDATA,CURLOPT_HEADERFUNCTION,CURLOPT_HEADERDATA,CURLOPT_FOLLOWLOCATION,
-  CURLOPT_HTTPHEADER,CURLOPT_POST,CURLOPT_POSTFIELDS,CURLOPT_POSTFIELDSIZE,CURLOPT_HTTPGET,CURLINFO_RESPONSE_CODE };
+  CURLOPT_CAINFO_BLOB,CURLOPT_SSL_VERIFYHOST,CURLOPT_PROXY,CURLOPT_HTTPHEADER,CURLOPT_POST,CURLOPT_POSTFIELDS,CURLOPT_POSTFIELDSIZE,CURLOPT_HTTPGET,CURLINFO_RESPONSE_CODE };
 struct CURL {};
+struct curl_blob { void* data;std::size_t len;unsigned flags; };
+constexpr int CURL_BLOB_COPY=1;
+constexpr char APPLE_PIN_CA_PEM[]="fixture";
+bool host_is_pinned(const std::string&) { return true; }
+void apply_system_proxy(CURL*,const std::string&) {}
+bool g_proxyActive=true;
 struct curl_slist {};
 struct HttpResponse { int statusCode=0;std::string body;std::map<std::string,std::string> headers; };
 std::function<void(const std::string&, const std::string&, const HttpResponse&)> m_observer;
@@ -40,6 +48,7 @@ namespace ipt {
 std::filesystem::path fs_path(const std::string& value) { return value; }
 }
 // ACTUAL_CLEAR_COOKIES
+// ACTUAL_PROXY_FALLBACK
 // ACTUAL_PERFORM
 int main() {
 #ifdef IPA_TEST_CLEAR_COOKIES
@@ -52,7 +61,7 @@ int main() {
   clear_cookies();
   std::cout<<"PASS: stale cookies removed before explicit login\n";
 #endif
-  for(int code:{CURLE_OPERATION_TIMEDOUT,CURLE_COULDNT_RESOLVE_HOST,CURLE_COULDNT_RESOLVE_PROXY,55,56}) {
+  for(int code:{CURLE_OPERATION_TIMEDOUT,CURLE_COULDNT_RESOLVE_HOST,CURLE_COULDNT_RESOLVE_PROXY,CURLE_COULDNT_CONNECT,CURLE_PROXY,55,56}) {
     calls=0;result=code;bool failed=false;
     try { perform("POST","https://buy.itunes.apple.com/auth","fixture-password",{}); } catch(const std::runtime_error&) {failed=true;}
     assert(failed && calls==1);

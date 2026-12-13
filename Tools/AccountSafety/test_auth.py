@@ -169,6 +169,10 @@ void debug_dump_response(const char*, const HttpResponse&) {}
     _,opening,end=function_span(http,'HttpResponse HttpClient::perform(')
     perform='HttpResponse perform(const std::string& method,const std::string& url,const std::string& body,const std::map<std::string,std::string>& reqHeaders) '+http[opening:end]
     transport=Path(__file__).with_name('transport_fixture.cpp').read_text().replace('// ACTUAL_PERFORM',perform)
+    if 'static CURLcode perform_with_proxy_fallback(' in http:
+        start, _, _ = function_span(http, 'static bool is_proxy_connect_error(')
+        _, _, end = function_span(http, 'static CURLcode perform_with_proxy_fallback(')
+        transport = transport.replace('// ACTUAL_PROXY_FALLBACK', http[start:end])
     with tempfile.TemporaryDirectory(prefix='ipa-http-auth-') as temporary:
         if 'void HttpClient::clear_cookies() const' in http:
             _, opening, end = function_span(http, 'void HttpClient::clear_cookies() const')
@@ -192,6 +196,8 @@ def test_raw_ipa_cache(root):
     end = store.index('    return {dest, sinfs};', start)
     transfer = store[start:end]
     flags = ['-DIPA_TEST_PARALLEL_TRANSFER'] if 'm_http.download_parallel(' in transfer else []
+    if 'sinfs, version);' in transfer:
+        flags.append('-DIPA_TEST_DISPLAY_VERSION')
     fixture = Path(__file__).with_name('raw_ipa_cache_fixture.cpp').read_text()
     with tempfile.TemporaryDirectory(prefix='ipa-raw-cache-') as folder:
         folder = Path(folder)
