@@ -105,6 +105,11 @@ def verify_update(previous, candidate):
         verify_gui(binaries(installed), workspace)
         data = workspace / 'data'
         persisted = {name: read_saved_json(data / name) for name in ('state.json', 'AppSets.json')}
+        # Upgrading from a release before download naming adds only these settings.
+        state = persisted['state.json']
+        state.setdefault('IpaNameVersion', True)
+        state.setdefault('IpaNameMinimumOS', True)
+        state.setdefault('IpaNameAppId', False)
 
         try:
             subprocess.run(['/usr/bin/open', '-n', installed], check=True, timeout=15)
@@ -121,8 +126,13 @@ def verify_update(previous, candidate):
             verify_native_tools(binaries(installed) / 'native')
             run_gui_smoke(binaries(installed), data)
             for name, expected in persisted.items():
-                if read_saved_json(data / name) != expected:
-                    raise RuntimeError(f'User data changed across the update: {name}.')
+                actual = read_saved_json(data / name)
+                if actual != expected:
+                    changed = []
+                    if isinstance(actual, dict) and isinstance(expected, dict):
+                        changed = sorted(key for key in actual.keys() | expected.keys()
+                                         if key not in actual or key not in expected or actual[key] != expected[key])
+                    raise RuntimeError(f'User data changed across the update: {name}. Changed keys: {changed}.')
         finally:
             stop(installed)
         print(f'PASS: macOS {before} → {after}, real bundle restart, icon, settings and replacement rollback')
