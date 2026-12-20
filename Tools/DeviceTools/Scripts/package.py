@@ -14,9 +14,16 @@ def inspect_dependencies(file):
     return re.findall(r'DLL Name:\s*(\S+)', data)
 
 
+def toolchain_bin():
+    prefix = os.environ.get('MINGW_PREFIX')
+    if not prefix:
+        raise RuntimeError('MINGW_PREFIX is unset; run packaging from the active MSYS2 toolchain')
+    return Path(subprocess.check_output(['cygpath', '-w', prefix], text=True).strip()) / 'bin'
+
+
 def main():
     root = Path(__file__).resolve().parents[3]
-    mingw = Path(subprocess.check_output(['cygpath', '-w', '/mingw64'], text=True).strip()) / 'bin'
+    mingw = toolchain_bin()
     system = Path(os.environ['SYSTEMROOT']) / 'System32'
     count = PackageBuilder(root, mingw, system, inspect_dependencies).create()
     print(f'Packaged {count} Windows binaries and license notices')

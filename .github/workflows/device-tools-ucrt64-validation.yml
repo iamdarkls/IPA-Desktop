@@ -1,0 +1,62 @@
+name: Validate Windows Device Tools (no release)
+on:
+  push:
+    branches: [verify/device-tools-ucrt64]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run Device Tools tests
+        shell: pwsh
+        env:
+          PYTHONPATH: Tools/DeviceTools
+        run: python -m unittest discover -s Tools/DeviceTools/Tests -v
+      - name: Resolve current upstream candidate
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python Tools/DeviceTools/Scripts/check_updates.py
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git make autoconf automake libtool
+            mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-openssl mingw-w64-ucrt-x86_64-curl
+            mingw-w64-ucrt-x86_64-libzip mingw-w64-ucrt-x86_64-python
+      - name: Build pinned sources and package Windows binaries
+        shell: msys2 {0}
+        run: bash Tools/DeviceTools/Scripts/build.sh
+      - name: Verify standalone Windows command line tools
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $env:PATH="$env:SystemRoot\System32;$env:SystemRoot"
+          $manifest=Get-Content device-build/package/sha256.json -Raw | ConvertFrom-Json
+          foreach($entry in $manifest.PSObject.Properties){
+            $file=Join-Path (Join-Path $PWD 'device-build/package') $entry.Name
+            if((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $entry.Value){throw 'Device package checksum mismatch'}
+          }
+          $folder=Join-Path $PWD 'device-build/package/windows_amd64'
+          foreach($name in @('idevice_id','ideviceinfo','ideviceinstaller','idevicepair','ipa-device-events')){
+            $version=& "$folder/$name.exe" --version 2>&1
+            if($LASTEXITCODE -ne 0 -or !$version){throw "$name failed outside MSYS2"}
+            $help=& "$folder/$name.exe" --help 2>&1
+            if($LASTEXITCODE -ne 0 -or !$help){throw "$name help failed"}
+            if($name -eq 'idevice_id' -and (($help -join "`n") -notmatch '--list')){throw 'Device listing CLI contract changed'}
+            if($name -eq 'ideviceinfo' -and ((($help -join "`n") -notmatch '--udid') -or (($help -join "`n") -notmatch '--key'))){throw 'Device info CLI contract changed'}
+            if($name -eq 'ideviceinstaller' -and (($help -join "`n") -notmatch 'install PATH')){throw 'Installer CLI contract changed'}
+            if($name -eq 'ideviceinstaller' -and (($help -join "`n") -notmatch '--placeholders')){throw 'Installer placeholder browsing missing'}
+            if($name -notin @('idevicepair','ipa-device-events') -and ($help -join "`n") -notmatch '--network'){throw "$name network transport missing"}
+            if($name -eq 'idevicepair'){
+              foreach($command in @('validate','pair','unpair')){if(($help -join "`n") -notmatch ("\b"+$command+"\b")){throw "Pairing command missing: $command"}}
+            }
+            Write-Host "$name : $version"
+          }
