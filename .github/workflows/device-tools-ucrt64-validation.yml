@@ -20,6 +20,7 @@ jobs:
       - name: Resolve current upstream candidate
         shell: pwsh
         env:
+          PYTHONUTF8: '1'
           GH_TOKEN: ${{ github.token }}
         run: python Tools/DeviceTools/Scripts/check_updates.py
       - uses: msys2/setup-msys2@v2
