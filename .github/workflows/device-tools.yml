@@ -64,13 +64,13 @@ jobs:
       - uses: msys2/setup-msys2@v2
         if: steps.recover.outputs.published != 'true'
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           install: >-
             git make autoconf automake libtool
-            mingw-w64-x86_64-gcc mingw-w64-x86_64-pkgconf
-            mingw-w64-x86_64-openssl mingw-w64-x86_64-curl
-            mingw-w64-x86_64-libzip mingw-w64-x86_64-python
+            mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-openssl mingw-w64-ucrt-x86_64-curl
+            mingw-w64-ucrt-x86_64-libzip mingw-w64-ucrt-x86_64-python
       - name: Build pinned sources and package Windows binaries
         if: steps.recover.outputs.published != 'true'
         shell: msys2 {0}
