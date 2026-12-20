@@ -12,8 +12,8 @@
     "sha": "adf9c22b9010490e4b55eaeb14731991db1c172c"
   },
   "libtatsu": {
-    "tag": "1.1.1",
-    "sha": "726b6fa32fc86d56c9022b260df2de525a444aea"
+    "tag": "1.2.0",
+    "sha": "a4b1627ad28e5e959af438fe5b85f9591141ba85"
   },
   "libimobiledevice": {
     "tag": "1.4.0",
