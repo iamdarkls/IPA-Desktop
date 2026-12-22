@@ -1,7 +1,7 @@
-## IPA Desktop Device Tools 1.0.10
+## IPA Desktop Device Tools 1.0.11
 
 Автоматическое обновление стабильных исходников:
 
-- **libtatsu**: 1.1.1 → [1.2.0](https://github.com/libimobiledevice/libtatsu/releases/tag/1.2.0), ревизия `a4b1627ad28e`.
+- **libplist**: 2.8.1 → [2.9.0](https://github.com/libimobiledevice/libplist/releases/tag/2.9.0), ревизия `aae32844f2d4`.
 
 Windows x64-комплект публикуется после сборки, проверки DLL и совместимости команд. Предыдущие релизы сохраняются для отката. Лицензии и исходники приложены.
