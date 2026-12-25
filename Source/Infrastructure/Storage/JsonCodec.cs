@@ -62,7 +62,9 @@ public static class JsonCodec
 
 [JsonSourceGenerationOptions(IncludeFields = true, PropertyNameCaseInsensitive = true, GenerationMode = JsonSourceGenerationMode.Metadata)]
 [JsonSerializable(typeof(State))]
+[JsonSerializable(typeof(WorkspaceBackup))]
 [JsonSerializable(typeof(QueueArchive))]
+[JsonSerializable(typeof(Dictionary<string, LocalAppRepository.Entry>))]
 [JsonSerializable(typeof(Release))]
 [JsonSerializable(typeof(Release[]))]
 [JsonSerializable(typeof(List<AppSet>))]

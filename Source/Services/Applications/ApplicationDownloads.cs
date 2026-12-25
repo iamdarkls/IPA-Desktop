@@ -16,6 +16,12 @@ namespace IpaDesktop
         readonly string rawCache;
         readonly Func<int> cacheGiB;
         readonly Func<State> nameSettings;
+        volatile DownloadControl current;
+        public bool CanPause => current?.CanPause == true;
+        public bool Paused => current?.Paused == true;
+        internal void CheckSize(long received, long total) => current?.CheckSize(folder, received, total);
+        public void TogglePause() => current?.Toggle();
+
         public Action<string> Transfer { get; set; }
         public ApplicationDownloads(IAppToolClient tools, string folder, TimeProvider clock = null, string rawCache = null, Func<int> cacheGiB = null, Func<State> nameSettings = null)
         {
@@ -38,13 +44,12 @@ namespace IpaDesktop
                 throw new IOException("Некорректный ID версии приложения.");
 
             var naming = nameSettings?.Invoke()?.Copy() ?? new State();
-            Directory.CreateDirectory(folder);
-            string destination = Path.Combine(folder, IpaFileName.Temporary(item));
+            using var workspace = new DownloadWorkspace(folder);
+            string destination = Path.Combine(workspace.Folder, IpaFileName.Temporary(item));
             var arguments = DownloadArguments(item, destination);
             await RunDownloadAsync(arguments, destination, ct).ConfigureAwait(false);
-            if (!File.Exists(destination)) return destination;
-
-            var details = IpaMetadata.ReadDetails(destination);
+            var details = await Task.Run(() => DownloadWorkspace.Validate(destination, item, ct), ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
             return RenameDownload(destination, IpaFileName.Stem(item, details, naming));
         }
 
@@ -62,13 +67,16 @@ namespace IpaDesktop
         async Task RunDownloadAsync(string[] arguments, string destination, CancellationToken ct)
         {
             using var monitor = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            var observing = ObserveAsync(destination + ".tmp", monitor.Token);
+            var control = new DownloadControl();
+            current = control;
+            var observing = ObserveAsync(destination + ".tmp", control, monitor.Token);
             try
             {
-                ToolResponse.Ensure(await tools.RunAsync(arguments, ct, true).ConfigureAwait(false));
+                await control.RunAsync(tools, arguments, destination, ct).ConfigureAwait(false);
             }
             finally
             {
+                current = null;
                 monitor.Cancel();
                 try { await observing.ConfigureAwait(false); }
                 catch (OperationCanceledException) when (monitor.IsCancellationRequested) { }
@@ -89,14 +97,16 @@ namespace IpaDesktop
                 catch (IOException) when (File.Exists(path)) { } // Another download already took this name.
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException)
                 {
-                    return destination; // The downloaded IPA remains usable under its original name.
+                    break;
                 }
             }
-            return destination;
+            string fallback = Path.Combine(folder, Path.GetFileName(destination));
+            File.Move(destination, fallback, overwrite: false);
+            return fallback;
         }
 
         /// <summary>Раз в секунду читает только размер нашего временного IPA; не сканирует папку и не читает тело файла.</summary>
-        async Task ObserveAsync(string path, CancellationToken ct)
+        async Task ObserveAsync(string path, DownloadControl control, CancellationToken ct)
         {
             var meter = new FileTransferMeter();
             var start = clock.GetTimestamp();
@@ -106,7 +116,8 @@ namespace IpaDesktop
                 try
                 {
                     var file = new FileInfo(path);
-                    if (file.Exists) Transfer(meter.Sample(file.Length, clock.GetElapsedTime(start).TotalSeconds).Message);
+                    control.ObservePartial(file.Exists && file.Length > 0 && !File.Exists(path[..^4]));
+                    if (file.Exists && !control.Paused) Transfer(meter.Sample(file.Length, clock.GetElapsedTime(start).TotalSeconds).Message);
                     else meter.Reset();
                 }
                 catch (IOException) { meter.Reset(); }

@@ -10,6 +10,7 @@ public sealed class DeviceViewModel : ObservableObject
     string selectedKey, detail = "Подключите и разблокируйте iPhone — он появится автоматически.";
     bool busy;
     DeviceSnapshot snapshot;
+    internal string Ios => status == PhoneStatus.Ready ? snapshot?.Ios : null;
     public string Summary => snapshot?.Summary ?? "";
     public string ServiceDetail => snapshot?.InstallationService ?? "";
     public bool HasSummary => snapshot != null;

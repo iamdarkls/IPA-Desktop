@@ -14,6 +14,9 @@ public sealed partial class DesktopViewModel
     QueueArchiveStore queueStore;
     bool queueStoreBlocked;
     DateTime lastQueueSave;
+    bool queueDirty;
+    Task queueWrite = Task.CompletedTask;
+    QueueArchive pendingArchive;
     internal static string AccountHint(string email)
     {
         int at = email.IndexOf('@');
@@ -47,16 +50,45 @@ public sealed partial class DesktopViewModel
         ResetQueueHistoryCommand = AsyncCommand(async () =>
         {
             if (IsBusy || !await Interaction.Confirm("Сброс истории", "Сохранить резервную копию истории и очистить список операций? IPA останутся на диске.")) return;
-            queueStore.Backup(); queueStoreBlocked = false; Queue.ClearHistory(); SaveQueue();
+            if (IsBusy || IsClosing) return;
+            await queueWrite;
+            if (IsBusy || IsClosing) return;
+            queueStore.Backup();
+            queueStoreBlocked = false;
+            Queue.ClearHistory();
         });
     }
     void SaveQueue()
     {
         if (queueStore == null || queueStoreBlocked) return;
+        queueDirty = false;
         lastQueueSave = DateTime.UtcNow;
-        try { queueStore.Save(Queue); Queue.StorageStatus = "История сохранена. После перезапуска подтвердите аккаунт или связь с исходным iPhone."; }
-        catch (Exception) { Queue.StorageStatus = "Не удалось сохранить историю. Проверьте место и доступ к папке программы."; }
+        try
+        {
+            pendingArchive = QueueArchiveStore.Capture(Queue);
+            if (queueWrite.IsCompleted) queueWrite = PersistAsync();
+        }
+        catch (IOException error) { Queue.StorageStatus = error.Message; }
     }
+
+    async Task PersistAsync()
+    {
+        while (pendingArchive is { } snapshot)
+        {
+            pendingArchive = null;
+            try
+            {
+                await Task.Run(() => queueStore.Save(snapshot));
+                Queue.StorageStatus = "История сохранена. После перезапуска подтвердите аккаунт или связь с исходным iPhone.";
+            }
+            catch (Exception)
+            {
+                queueDirty = true;
+                Queue.StorageStatus = "Не удалось сохранить историю. Проверьте место и доступ к папке программы.";
+            }
+        }
+    }
+
     internal void ResetClientWorkspace()
     {
         Queue.ArchiveSession();

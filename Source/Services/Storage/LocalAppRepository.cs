@@ -19,11 +19,45 @@ namespace IpaDesktop
         static readonly StringComparer PathComparer = RuntimePlatform.Windows ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
         readonly string folder;
         readonly object gate = new object();
-        readonly Dictionary<string, Tuple<long, long, IpaDetails>> metadataCache = new Dictionary<string, Tuple<long, long, IpaDetails>>(StringComparer.Ordinal);
-        public LocalAppRepository(string folder)
+        internal sealed record Entry(long Bytes, long Modified, IpaDetails Details);
+        readonly string cacheFile;
+        Dictionary<string, Entry> metadataCache;
+        public LocalAppRepository(string folder, string dataRoot = null)
         {
             this.folder = Path.GetFullPath(folder);
+            if (dataRoot != null) cacheFile = Path.Combine(dataRoot, "ipa-metadata-v1.json");
         }
+
+        Dictionary<string, Entry> ReadCache()
+        {
+            try
+            {
+                if (cacheFile != null && File.Exists(cacheFile) && new FileInfo(cacheFile).Length <= 8000000)
+                {
+                    var entries = JsonCodec.Deserialize<Dictionary<string, Entry>>(File.ReadAllText(cacheFile));
+                    if (entries != null && entries.Values.All(e => e?.Details != null))
+                    {
+                        foreach (var entry in entries.Values) entry.Details.Account = null;
+                        return entries;
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { }
+            return new();
+        }
+
+        void WriteCache()
+        {
+            if (cacheFile == null) return;
+            try
+            {
+                var json = JsonCodec.Serialize(metadataCache);
+                if (Encoding.UTF8.GetByteCount(json) <= 8000000) AtomicFile.WriteUtf8(cacheFile, json);
+                else File.Delete(cacheFile);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+
         /// <summary>Сканирует IPA вне UI-потока, обновляя кэш только для изменившихся файлов.</summary>
         public Task<List<LocalRow>> ListAsync(CancellationToken cancellation = default)
         {
@@ -32,6 +66,8 @@ namespace IpaDesktop
                 cancellation.ThrowIfCancellationRequested();
                 lock (gate)
                 {
+                metadataCache ??= ReadCache();
+                bool changed = false;
                 var rows = new List<LocalRow>();
                 foreach (var path in Directory.GetFiles(folder, "*.ipa"))
                 {
@@ -40,13 +76,15 @@ namespace IpaDesktop
                     {
                         var file = new FileInfo(path);
                         if ((file.Attributes & FileAttributes.ReparsePoint) != 0) continue;
-                        Tuple<long, long, IpaDetails> cached;
-                        if (!metadataCache.TryGetValue(path, out cached) || cached.Item1 != file.Length || cached.Item2 != file.LastWriteTimeUtc.Ticks)
+                        if (!metadataCache.TryGetValue(path, out var cached) || cached.Bytes != file.Length ||
+                            cached.Modified != file.LastWriteTimeUtc.Ticks)
                         {
-                            cached = Tuple.Create(file.Length, file.LastWriteTimeUtc.Ticks, IpaMetadata.ReadDetails(path));
+                            cached = new Entry(file.Length, file.LastWriteTimeUtc.Ticks, IpaMetadata.ReadDetails(path));
                             metadataCache[path] = cached;
+                            changed = true;
                         }
-                        var metadata = cached.Item3;
+                        var metadata = cached.Details;
+                        metadata.Account ??= IpaMetadata.ReadAccount(path);
                         rows.Add(new LocalRow { Name = file.Name, Size = StorageAnalysis.Bytes(file.Length), Bytes = file.Length, Path = file.FullName, AppleAccount = metadata.Account, AppStoreID = metadata.AppStoreID, ExternalVersionID = metadata.ExternalVersionID, BundleID = metadata.BundleID, AppName = metadata.AppName, Version = metadata.Version, Build = metadata.Build, MinimumOS = metadata.MinimumOS, Platforms = metadata.Platforms == null ? null : (string[])metadata.Platforms.Clone() });
                     }
                     catch (FileNotFoundException) { }
@@ -54,7 +92,12 @@ namespace IpaDesktop
                 }
                 StorageAnalysis.Mark(rows);
                 var present = new HashSet<string>(rows.Select(x => x.Path), StringComparer.Ordinal);
-                foreach (var missing in metadataCache.Keys.Where(x => !present.Contains(x)).ToArray()) metadataCache.Remove(missing);
+                foreach (var missing in metadataCache.Keys.Where(x => !present.Contains(x)).ToArray())
+                {
+                    metadataCache.Remove(missing);
+                    changed = true;
+                }
+                if (changed) WriteCache();
                 return rows.OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
                 }
             }, cancellation);

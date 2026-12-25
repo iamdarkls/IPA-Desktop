@@ -72,6 +72,25 @@ internal sealed class AvaloniaDesktopInteraction : IDesktopInteraction, IDisposa
         return await pending;
     }
     Task ShowModal(Window dialog) => ShowModal<object>(dialog);
+    public async Task<string> PickBackup(bool save)
+    {
+        var formats = new[] { new FilePickerFileType("IPA Desktop") { Patterns = new[] { "*.json" } } };
+        if (save)
+        {
+            var file = await window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "Экспорт настроек и наборов", SuggestedFileName = "IPA-Desktop-backup.json",
+                DefaultExtension = "json", FileTypeChoices = formats
+            });
+            return file?.TryGetLocalPath();
+        }
+        var files = await window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Импорт настроек и наборов", AllowMultiple = false, FileTypeFilter = formats
+        });
+        return files.FirstOrDefault()?.TryGetLocalPath();
+    }
+
     public async Task<string[]> ImportFiles()
     {
         var selected = await window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions

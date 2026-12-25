@@ -129,7 +129,8 @@ namespace IpaDesktop
             updater = new EngineUpdater(settings, runner);
             AppleSupport = new AppleSupportService(appleSupportProbe);
             Devices = new DeviceService(runner, locator);
-            LocalFiles = new LocalAppRepository(Downloads);
+            DownloadWorkspace.Cleanup(Downloads);
+            LocalFiles = new LocalAppRepository(Downloads, root);
             AppSets = new AppSetStore(root, Downloads);
             archiveCache = new IpaArchiveCache(settings.Root);
             ApplicationDownloads = new ApplicationDownloads(tools, Downloads, rawCache: archiveCache.Folder, cacheGiB: () => settings.Settings.IpaCacheGiB, nameSettings: () => settings.Settings);

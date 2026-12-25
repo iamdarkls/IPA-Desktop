@@ -111,6 +111,12 @@ namespace IpaDesktop
                     string volume = StorageAnalysis.Bytes(bytes.Received);
                     if (bytes.Total > 0) volume += " / " + StorageAnalysis.Bytes(bytes.Total);
                     metrics = volume + " · " + TransferUpdate.FormatSpeed(sample.BytesPerSecond);
+                    if (bytes.Total > bytes.Received && sample.BytesPerSecond is > 0)
+                    {
+                        double seconds = Math.Ceiling((bytes.Total - bytes.Received) / sample.BytesPerSecond.Value);
+                        if (seconds < 86400)
+                            metrics += " · осталось ≈ " + TimeSpan.FromSeconds(seconds).ToString(@"hh\:mm\:ss");
+                    }
                     return true;
                 }
                 if (update.IsMeasurement)

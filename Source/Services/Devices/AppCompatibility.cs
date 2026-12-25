@@ -6,7 +6,7 @@ namespace IpaDesktop
     /// <summary>Блокирует только подтверждённую несовместимость; неизвестные сведения не подменяет догадками.</summary>
     public static class AppCompatibility
     {
-        static Version Parse(string value)
+        internal static Version Parse(string value)
         {
             if (!Regex.IsMatch(value ?? "", @"^\d+(\.\d+){0,3}$")) return null;
             var parts = value.Split('.').ToList(); while (parts.Count < 4) parts.Add("0");

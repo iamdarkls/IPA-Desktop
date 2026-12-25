@@ -21,33 +21,19 @@ namespace IpaDesktop
         internal void Initialize()
         {
             CheckGuiUpdates = settings.Settings.CheckGuiUpdates;
-            PropertyChanged += (_, change) =>
-            {
-                if (setting || change.PropertyName is not (nameof(SoundsEnabled) or nameof(CheckGuiUpdates) or nameof(AutoUpdate) or nameof(AutoUpdateDeviceTools) or nameof(IpaNameVersion) or nameof(IpaNameMinimumOS) or nameof(IpaNameAppId))) return;
-                if (busy) { StateView(); return; }
-                var previous = settings.Settings.Copy();
-                try
-                {
-                    settings.Settings.SoundsEnabled = SoundsEnabled; settings.Settings.CheckGuiUpdates = CheckGuiUpdates;
-                    settings.Settings.AutoUpdate = AutoUpdate; settings.Settings.AutoUpdateDeviceTools = AutoUpdateDeviceTools;
-                    settings.Settings.IpaNameVersion = IpaNameVersion;
-                    settings.Settings.IpaNameMinimumOS = IpaNameMinimumOS;
-                    settings.Settings.IpaNameAppId = IpaNameAppId;
-                    settings.Save();
-                }
-                catch (Exception error) { settings.Settings = previous; StateView(); Error(error); }
-            };
+            PropertyChanged += (_, change) => SavePreference(change.PropertyName);
             CheckGuiUpdateCommand = Command(delegate
             {
                 Work("Проверка версии IPA Desktop…", CheckGui);
             });
             InstallGuiUpdateCommand = AsyncCommand(async delegate
             {
-                if (guiRelease == null) return;
-                if (!await desktop.Interaction.Confirm("Обновление программы", "Скачать и установить IPA Desktop " + guiRelease.tag_name + "? Программа перезапустится. IPA и настройки сохранятся.")) return;
+                var selectedRelease = guiRelease;
+                if (selectedRelease == null) return;
+                if (!await desktop.Interaction.Confirm("Обновление программы", "Скачать и установить IPA Desktop " + selectedRelease.tag_name + "? Программа перезапустится. IPA и настройки сохранятся.")) return;
                 Work("Скачивание обновления IPA Desktop…", async delegate (CancellationToken ct)
                 {
-                    string stage = await guiUpdates.Prepare(guiRelease, ct, delegate (double value)
+                    string stage = await guiUpdates.Prepare(selectedRelease, ct, delegate (double value)
                     {
                         desktop.Interaction.Post(new Action(delegate
                         {
@@ -104,15 +90,10 @@ namespace IpaDesktop
             InstallGuiUpdateEnabled = !busy && guiRelease != null;
             RollbackDevicesEnabled = !busy && !String.IsNullOrEmpty(settings.Settings.PreviousDeviceCurrent);
         }
-        bool EngineCurrent(string tag) =>
-            settings.Settings.Source == EngineUpdater.SourceRepository &&
-            String.Equals(tag, settings.Settings.Version, StringComparison.Ordinal) &&
-            !String.IsNullOrEmpty(settings.Settings.Current);
-
         internal void RefreshEngineState()
         {
             EngineVersion = "Движок: " + (settings.Settings.Version ?? "не установлен");
-            EngineUpdateNeeded = RuntimePlatform.Windows && !EngineCurrent(EngineUpdater.GuardedEngineTag);
+            EngineUpdateNeeded = RuntimePlatform.Windows && !ToolUpdatePlan.EngineCurrent(settings.Settings, EngineUpdater.GuardedEngineTag);
         }
 
         async Task UpdateEngine(CancellationToken ct)
@@ -124,7 +105,7 @@ namespace IpaDesktop
                 return;
             }
             var release = await toolUpdates.Check(ct);
-            if (EngineCurrent(release.tag_name)) { Log("Установлен актуальный релиз " + release.tag_name); return; }
+            if (ToolUpdatePlan.EngineCurrent(settings.Settings, release.tag_name)) { Log("Установлен актуальный релиз " + release.tag_name); return; }
             if (await desktop.Interaction.Confirm("Обновление движка", "Установить релиз " + release.tag_name + "? Текущая версия будет сохранена для отката."))
                 await toolUpdates.Install(release, ct);
         }
@@ -143,14 +124,14 @@ namespace IpaDesktop
                     ? desktop.CheckStartup("Проверка движка", CheckEngine, ct) : Task.CompletedTask,
                 settings.Settings.AutoUpdateDeviceTools
                     ? desktop.CheckStartup("Проверка инструментов для iPhone", CheckDevices, ct) : Task.CompletedTask);
-            if ((engine == null || EngineCurrent(engine.tag_name)) &&
-                (devices == null || toolUpdates.DeviceToolsCurrent(devices))) return;
+            var plan = new ToolUpdatePlan(engine, devices);
+            if (!plan.NeedsEngine(settings.Settings) && !plan.NeedsDevices(settings.Settings, toolUpdates)) return;
 
             await desktop.ApplyAutomaticUpdates(async token =>
             {
-                if (engine != null && settings.Settings.AutoUpdate && !EngineCurrent(engine.tag_name))
+                if (plan.NeedsEngine(settings.Settings))
                     await desktop.CheckStartup("Автоматическое обновление движка", t => toolUpdates.Install(engine, t), token);
-                if (devices != null && settings.Settings.AutoUpdateDeviceTools && !toolUpdates.DeviceToolsCurrent(devices))
+                if (plan.NeedsDevices(settings.Settings, toolUpdates))
                     await desktop.CheckStartup("Автоматическое обновление инструментов для iPhone", t => UpdateDevices(t, devices), token);
             }, ct);
         }

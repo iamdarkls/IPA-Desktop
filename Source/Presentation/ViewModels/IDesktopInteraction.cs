@@ -26,5 +26,6 @@ public interface IDesktopInteraction
     Task ShowNetwork(NetworkSettingsViewModel model);
     Task ShowIpa(LocalRow row);
     Task<string[]> ImportFiles();
+    Task<string> PickBackup(bool save) => Task.FromResult<string>(null);
     Task<bool> ExportText(string suggestedName, string text);
 }

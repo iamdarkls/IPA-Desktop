@@ -1,0 +1,30 @@
+name: Dependency audit
+on:
+  schedule:
+    - cron: '15 6 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['**/*.csproj', 'Directory.*.props', 'global.json', '.github/workflows/dependencies.yml']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  AVALONIA_TELEMETRY_OPTOUT: '1'
+jobs:
+  audit:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Restore and check known vulnerabilities
+        run: dotnet restore Tests/Modern/IPA-Desktop.Tests.csproj -p:NuGetAuditMode=all -warnaserror:NU1900,NU1901,NU1902,NU1903,NU1904
+      - name: Report direct and transitive package updates
+        run: |
+          set -eo pipefail
+          for project in IPA-Desktop.csproj Tests/Modern/IPA-Desktop.Tests.csproj; do
+            echo "### $project" >> "$GITHUB_STEP_SUMMARY"
+            dotnet package list --project "$project" --no-restore --outdated --include-transitive | tee -a "$GITHUB_STEP_SUMMARY"
+          done

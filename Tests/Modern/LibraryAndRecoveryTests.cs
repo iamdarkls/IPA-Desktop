@@ -74,7 +74,7 @@ public sealed class LibraryAndRecoveryTests
    ct.ThrowIfCancellationRequested();
    using var zip = System.IO.Compression.ZipFile.Open(args[Array.IndexOf(args, "-o") + 1], System.IO.Compression.ZipArchiveMode.Create);
    using var writer = new StreamWriter(zip.CreateEntry("Payload/Fixture.app/Info.plist").Open());
-   writer.Write("<plist><dict><key>CFBundleName</key><string>Fixture App</string><key>CFBundleShortVersionString</key><string>1.2</string><key>MinimumOSVersion</key><string>17.0</string></dict></plist>");
+   writer.Write("<plist><dict><key>CFBundleIdentifier</key><string>com.fixture</string><key>CFBundleName</key><string>Fixture App</string><key>CFBundleShortVersionString</key><string>1.2</string><key>MinimumOSVersion</key><string>17.0</string></dict></plist>");
    return Task.FromResult(new Result { Code = 0, Output = "{\"success\":true}" });
   }
  }

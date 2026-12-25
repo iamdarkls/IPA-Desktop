@@ -72,6 +72,9 @@ public sealed class RecordingProcessRunner : IProcessRunner
         {
             var failure = DownloadFailure?.Invoke(args) ?? (FailDownload ? "ERROR: fixture download failure" : null);
             if (failure != null) return Task.FromResult(new Result { Code = 1, Output = failure });
+            using var zip = System.IO.Compression.ZipFile.Open(args[Array.IndexOf(args, "-o") + 1], System.IO.Compression.ZipArchiveMode.Create);
+            using var writer = new StreamWriter(zip.CreateEntry("Payload/Test.app/Info.plist").Open());
+            writer.Write("<plist><dict><key>CFBundleIdentifier</key><string>com.test</string></dict></plist>");
         }
         string output = "{\"success\":true}";
         if ((Path.GetFileName(exe)+(RuntimePlatform.Windows?"":".exe")) == "idevice_id.exe")
@@ -172,6 +175,9 @@ public sealed class GrowingDownloadTool : IAppToolClient {
    using(var file=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.ReadWrite)){
     for(int i=1;i<=3;i++){file.SetLength(i*1048576);file.Flush();await Task.Delay(TimeSpan.FromSeconds(1),Clock,ct).ConfigureAwait(false);}
    }
+   using var zip = System.IO.Compression.ZipFile.Open(path[..^4], System.IO.Compression.ZipArchiveMode.Create);
+   using var writer = new StreamWriter(zip.CreateEntry("Payload/Test.app/Info.plist").Open());
+   writer.Write("<plist><dict><key>CFBundleIdentifier</key><string>com.test</string></dict></plist>");
    return new Result{Code=0,Output="{\"success\":true}"};
   }finally{File.Delete(path);}
  }

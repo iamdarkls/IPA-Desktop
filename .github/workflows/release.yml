@@ -129,8 +129,11 @@ jobs:
           RID: ${{ matrix.rid }}
         run: |
           baseline="$RUNNER_TEMP/ipa-mac-update-baseline"
-          gh release download v1.3.5 --pattern "IPA-Desktop-1.3.5-$PLATFORM.zip" --dir "$baseline" --clobber
-          python Scripts/desktop.py package --rid "$RID" --mac-update-baseline "$baseline/IPA-Desktop-1.3.5-$PLATFORM.zip"
+          previous=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' |
+            python3 Scripts/previous-release.py)
+          archive="IPA-Desktop-$previous-$PLATFORM.zip"
+          gh release download "v$previous" --pattern "$archive" --dir "$baseline" --clobber
+          python Scripts/desktop.py package --rid "$RID" --mac-update-baseline "$baseline/$archive"
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:

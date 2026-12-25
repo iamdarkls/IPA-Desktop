@@ -5,6 +5,39 @@ namespace IpaDesktop;
 
 public sealed partial class UpdatesViewModel
 {
+    internal void ReadPreferences(State state)
+    {
+        CheckGuiUpdates = state.CheckGuiUpdates;
+        SoundsEnabled = state.SoundsEnabled;
+        IpaNameVersion = state.IpaNameVersion;
+        IpaNameMinimumOS = state.IpaNameMinimumOS;
+        IpaNameAppId = state.IpaNameAppId;
+        AutoUpdate = state.AutoUpdate;
+        AutoUpdateDeviceTools = state.AutoUpdateDeviceTools;
+    }
+
+    void SavePreference(string property)
+    {
+        if (setting || property is not (nameof(SoundsEnabled) or nameof(CheckGuiUpdates) or
+            nameof(AutoUpdate) or nameof(AutoUpdateDeviceTools) or nameof(IpaNameVersion) or
+            nameof(IpaNameMinimumOS) or nameof(IpaNameAppId))) return;
+        if (busy) { StateView(); return; }
+        var previous = settings.Settings.Copy();
+        try
+        {
+            var options = new PortableOptions(SoundsEnabled, CheckGuiUpdates, IpaNameVersion,
+                IpaNameMinimumOS, IpaNameAppId, previous.IpaCacheGiB, AutoUpdate, AutoUpdateDeviceTools);
+            options.Apply(settings.Settings);
+            settings.Save();
+        }
+        catch (Exception error)
+        {
+            settings.Settings = previous;
+            StateView();
+            Error(error);
+        }
+    }
+
     string deviceComponents = "", deviceUpdateStatus = "Обновления ещё не проверялись.", deviceReleaseNotes = "";
     public string DeviceComponents { get => deviceComponents; set => Set(ref deviceComponents, value); }
     public string DeviceUpdateStatus { get => deviceUpdateStatus; set => Set(ref deviceUpdateStatus, value); }

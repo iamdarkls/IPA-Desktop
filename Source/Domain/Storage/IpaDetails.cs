@@ -5,6 +5,7 @@ namespace IpaDesktop
     {
         public string ExternalVersionID { get; set; }
         public string AppStoreID { get; set; }
+        [System.Text.Json.Serialization.JsonIgnore]
         public string Account { get; set; }
         public string BundleID { get; set; }
         public string AppName { get; set; }

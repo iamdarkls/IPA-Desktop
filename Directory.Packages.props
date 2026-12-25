@@ -17,6 +17,7 @@
     <PackageVersion Include="MicroCom.Runtime" Version="0.11.7" />
     <PackageVersion Include="Tmds.DBus.Protocol" Version="0.95.2" />
     <PackageVersion Include="System.ServiceProcess.ServiceController" Version="11.0.1" />
+    <PackageVersion Include="System.IO.Hashing" Version="11.0.1" />
     <PackageVersion Include="System.Windows.Extensions" Version="11.0.1" />
   </ItemGroup>
   <!-- Test projects -->

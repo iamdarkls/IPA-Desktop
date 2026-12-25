@@ -267,7 +267,9 @@ public sealed class UiTests(DesktopUiSession session)
   using var folder=new TempFolder();var runner=new RecordingProcessRunner();var engine=Backend(folder.Path,runner);
   var first=new Desktop(engine,false);first.Window.Show();await ClickAsync(first.Window,"AccountInfo");
   first.Model.Queue.Start("Скачивание",new[]{new QueueSeed("123@latest","Restored app","Последняя")},null,"Account",_=>throw new Exception("Old callback must not survive"),accountKey:first.Model.AccountKey);
-  first.Model.Queue.Begin(1);first.Window.Close();
+  first.Model.Queue.Begin(1);
+  first.Window.Close();
+  await Wait(() => !first.Window.IsVisible);
   var second=new Desktop(engine,false);var window=second.Window;window.Show();
   try
   {

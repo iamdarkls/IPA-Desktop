@@ -49,14 +49,22 @@ public sealed class QueueArchiveStore
         }
         return archive;
     }
-    public void Save(OperationQueueViewModel queue)
+    public void Save(OperationQueueViewModel queue) => Save(Capture(queue));
+
+    internal static QueueArchive Capture(OperationQueueViewModel queue)
     {
         if(queue.Items.Count>5000)throw new IOException("В очереди больше 5000 записей. Уберите готовые элементы.");
         var archive=new QueueArchive{Batches=queue.Items.GroupBy(x=>x.Batch).Select(g=>new QueueBatchArchive{
             Kind=g.Key.Kind,TargetKey=g.Key.TargetKey,TargetLabel=g.Key.TargetLabel,AccountKey=g.Key.AccountKey,CacheCount=g.Key.CacheCount,Archived=g.Key.Archived,
             Items=g.Select(x=>new QueueItemArchive{Seed=x.Seed,State=x.State,Percent=x.ProgressText=="—"?null:x.Progress,Detail=x.Detail?.Substring(0,Math.Min(3000,x.Detail.Length))}).ToList()
         }).ToList()};
-        var content=JsonCodec.Serialize(archive);if(content.Length>15000000)throw new IOException("История очереди слишком велика. Уберите готовые элементы.");
+        return archive;
+    }
+
+    internal void Save(QueueArchive archive)
+    {
+        var content = JsonCodec.Serialize(archive);
+        if (System.Text.Encoding.UTF8.GetByteCount(content) + 3 > 15000000)throw new IOException("История очереди слишком велика. Уберите готовые элементы.");
         AtomicFile.WriteUtf8(file,content);
     }
     public void Backup() { if(File.Exists(file))File.Move(file,file+".backup-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N")); }

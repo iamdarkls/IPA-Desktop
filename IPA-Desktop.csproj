@@ -10,7 +10,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationIcon>Assets/App.ico</ApplicationIcon>
-    <Version>1.4.1</Version>
+    <Version>1.5.0</Version>
     <Description>IPA Desktop: iPhone installation, downloads and operation queue with connection recovery</Description>
     <PublishTrimmed>true</PublishTrimmed>
     <TrimMode>partial</TrimMode>
@@ -34,6 +34,7 @@
     <PackageReference Include="MicroCom.Runtime" />
     <PackageReference Include="Tmds.DBus.Protocol" />
     <PackageReference Include="System.ServiceProcess.ServiceController" />
+    <PackageReference Include="System.IO.Hashing" />
     <PackageReference Include="System.Windows.Extensions" />
     <Compile Include="Source/**/*.cs" />
     <AvaloniaResource Include="Assets/**" />

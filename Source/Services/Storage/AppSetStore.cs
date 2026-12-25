@@ -26,7 +26,7 @@ namespace IpaDesktop
             return sets.OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         }
         /// <summary>Проверяет ограничения конфигурации и атомарно заменяет файл наборов.</summary>
-        void Write(List<AppSet> sets)
+        internal void Write(List<AppSet> sets)
         {
             if (sets.Count > 100) throw new IOException("Можно сохранить не более 100 наборов.");
             var text = JsonCodec.Serialize(sets);

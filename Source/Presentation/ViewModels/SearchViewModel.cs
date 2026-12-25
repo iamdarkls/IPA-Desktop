@@ -126,6 +126,23 @@ namespace IpaDesktop
                     Log("Версий: " + values.Length + ". В списке отображаются идентификаторы Apple.");
                 });
             });
+            CompatibleCommand = Command(() =>
+            {
+                var app = SelectedApps().Single();
+                var ios = desktop.Device.Ios;
+                var device = desktop.Device.SelectedKey;
+                Work("Подбор версии для iPhone…", async ct =>
+                {
+                    var match = await AppVersions.FindCompatibleAsync(versions, app.ID, ios, ct);
+                    if (device != desktop.Device.SelectedKey || ios != desktop.Device.Ios)
+                        throw new InvalidOperationException("Выбранный iPhone изменился. Повторите подбор.");
+                    if (!await desktop.Interaction.Confirm("Подбор для iOS " + ios,
+                        $"{app.Name} · версия {match.Version} (ID {match.ID}) · от iOS {match.MinimumOS}. Добавить в очередь?")) return;
+                    ct.ThrowIfCancellationRequested();
+                    chosen.AddVariant(app, match.ID);
+                    RefreshChosen();
+                });
+            });
             VersionTableCommand = Command(delegate
             {
                 var apps = SelectedApps();

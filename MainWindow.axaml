@@ -100,6 +100,7 @@
               <Button.Flyout>
                 <Flyout Placement="BottomEdgeAlignedRight">
                   <StackPanel Spacing="4" MinWidth="240" MaxWidth="340">
+                    <Button Content="Подобрать для iPhone…" ui:ActionIcon.Kind="Check" Classes="menu-action" Command="{CompiledBinding Search.CompatibleCommand}" />
                     <Button x:Name="VersionTable" ui:ActionIcon.Kind="List" Content="Все версии…" Classes="menu-action" IsEnabled="{CompiledBinding Search.VersionTableEnabled}" Command="{CompiledBinding Search.VersionTableCommand}" />
                     <Button x:Name="VersionInfo" ui:ActionIcon.Kind="Info" Content="Сведения" Classes="menu-action" IsEnabled="{CompiledBinding Search.VersionInfoEnabled}" Command="{CompiledBinding Search.VersionInfoCommand}" />
                   </StackPanel>
@@ -412,6 +413,16 @@
             <StackPanel Margin="24">
               <Border Classes="card" Padding="20" Margin="0,0,0,20">
                 <StackPanel Spacing="10">
+                  <TextBlock Text="Настройки и наборы" FontSize="20" FontWeight="SemiBold" />
+                  <WrapPanel>
+                    <Button Content="Экспорт…" ui:ActionIcon.Kind="Export" Command="{CompiledBinding ExportBackupCommand}" />
+                    <Button Content="Импорт…" ui:ActionIcon.Kind="Import" Command="{CompiledBinding ImportBackupCommand}" />
+                  </WrapPanel>
+                  <TextBlock Text="В файл входят наборы, настройки имён IPA, уведомлений, обновлений и лимит кэша." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="card" Padding="20" Margin="0,0,0,20">
+                <StackPanel Spacing="10">
                   <TextBlock Text="Сеть и прокси" FontSize="20" FontWeight="SemiBold" />
                   <Button x:Name="NetworkSettings" Content="Настроить подключение" ui:ActionIcon.Kind="Link" IsEnabled="{CompiledBinding Library.NetworkSettingsEnabled}" Command="{CompiledBinding Library.NetworkSettingsCommand}" />
                   <TextBlock Text="Один маршрут для входа и загрузок. Проверка сети не отправляет пароль и не сбрасывает паузы Apple Account." FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
@@ -538,17 +549,19 @@
       <Grid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition />
+          <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="120" />
         </Grid.ColumnDefinitions>
         <StackPanel>
           <TextBlock x:Name="Status" Text="{CompiledBinding Status}" Margin="0,0,0,8" TextTrimming="CharacterEllipsis" />
           <DockPanel Margin="0,0,0,7">
-            <TextBlock x:Name="TransferDetail" Text="{CompiledBinding TransferDetail}" DockPanel.Dock="Right" Foreground="#8CB9FF" FontSize="12" MaxWidth="360" TextTrimming="CharacterEllipsis" Margin="10,0,0,0" />
+            <TextBlock x:Name="TransferDetail" Text="{CompiledBinding TransferDetail}" DockPanel.Dock="Right" Foreground="#8CB9FF" FontSize="12" MaxWidth="500" ToolTip.Tip="{CompiledBinding TransferDetail}" TextTrimming="CharacterEllipsis" Margin="10,0,0,0" />
             <TextBlock x:Name="OperationDetail" Text="{CompiledBinding OperationDetail}" ToolTip.Tip="{CompiledBinding ProgressTip}" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
           </DockPanel>
           <ProgressBar x:Name="Progress" Value="{CompiledBinding Progress}" IsIndeterminate="{CompiledBinding Indeterminate}" Height="4" Minimum="0" Maximum="100" Foreground="#5094FF" Background="#29364C" />
         </StackPanel>
-        <Button x:Name="Cancel" ui:ActionIcon.Kind="Close" Grid.Column="1" Content="Отмена" Command="{CompiledBinding CancelCommand}" Margin="16,0,0,0" />
+        <Button Grid.Column="1" Content="{CompiledBinding PauseLabel}" IsVisible="{CompiledBinding PauseVisible}" Command="{CompiledBinding PauseDownloadCommand}" Margin="8,0,0,0" />
+        <Button x:Name="Cancel" ui:ActionIcon.Kind="Close" Grid.Column="2" Content="Отмена" Command="{CompiledBinding CancelCommand}" Margin="16,0,0,0" />
       </Grid>
     </StackPanel>
   </Grid>

@@ -43,6 +43,16 @@ public sealed partial class DesktopViewModel : IDisposable, IAsyncDisposable
     public ArchiveCacheViewModel ArchiveCache { get; }
     public LibraryViewModel Library => library;
     FeatureViewModel[] Features = Array.Empty<FeatureViewModel>();
+    public OperationCommand PauseDownloadCommand { get; }
+    bool pauseVisible;
+    string pauseLabel = "Пауза";
+    public bool PauseVisible { get => pauseVisible; private set => Set(ref pauseVisible, value); }
+    public string PauseLabel { get => pauseLabel; private set => Set(ref pauseLabel, value); }
+    void RefreshPause()
+    {
+        PauseVisible = IsBusy && downloads is ApplicationDownloads { CanPause: true };
+        PauseLabel = downloads is ApplicationDownloads { Paused: true } ? "Продолжить" : "Пауза";
+    }
     public IDesktopInteraction Interaction { get; }
     public bool IsUpdatingSettings => setting;
     public Task ActiveOperation { get; private set; } = Task.CompletedTask;
@@ -76,6 +86,8 @@ public sealed partial class DesktopViewModel : IDisposable, IAsyncDisposable
         if (storage != null) storage.RefreshActions();
         library?.RefreshActions();
         ArchiveCache?.RefreshActions();
+        ExportBackupCommand?.Refresh();
+        ImportBackupCommand?.Refresh();
         NoticeRetryEnabled = !IsBusy && (noticeResumeBatch != null
             ? CanContinueNotice(noticeResumeBatch)
             : noticeRetry != null && lastReport != null && lastReport.Failed > 0 &&
@@ -93,16 +105,10 @@ public sealed partial class DesktopViewModel : IDisposable, IAsyncDisposable
     {
         Updates.RefreshEngineState();
         setting = true;
-        Updates.CheckGuiUpdates = settings.Settings.CheckGuiUpdates;
-        Updates.SoundsEnabled = settings.Settings.SoundsEnabled;
-        Updates.IpaNameVersion = settings.Settings.IpaNameVersion;
-        Updates.IpaNameMinimumOS = settings.Settings.IpaNameMinimumOS;
-        Updates.IpaNameAppId = settings.Settings.IpaNameAppId;
-        Updates.AutoUpdate = settings.Settings.AutoUpdate;
-        Updates.AutoUpdateDeviceTools = settings.Settings.AutoUpdateDeviceTools;
+        try { Updates.ReadPreferences(settings.Settings); }
+        finally { setting = false; }
         Updates.DeviceToolsVersion = (!RuntimePlatform.Windows ? "Встроенный комплект: " : settings.Settings.DeviceSource == EngineUpdater.DeviceRepository ? "Наш комплект: " : "Прежний комплект: ") + (settings.Settings.DeviceVersion ?? (settings.Settings.Source == null ? settings.Settings.Version : null) ?? "не установлен");
         Updates.RefreshInstalledTools();
-        setting = false;
     }
     /// <summary>Не допускает параллельных операций, управляет отменой и восстанавливает UI в finally.</summary>
     internal void Work(string title, Func<CancellationToken, Task> action) => _ = RunWorkAsync(title, action);
@@ -170,6 +176,11 @@ public sealed partial class DesktopViewModel : IDisposable, IAsyncDisposable
         settings = services.Settings; paths = services.Paths; accounts = services.Accounts;
         protection = services.Protection; localApps = services.LocalApps; downloads = services.Downloads; network = services.Network; catalog = services.Catalog;
         Interaction = interaction ?? throw new ArgumentNullException(nameof(interaction));
+        PauseDownloadCommand = Command(() =>
+        {
+            if (downloads is ApplicationDownloads active) active.TogglePause();
+            RefreshPause();
+        });
         CancelRequested = () => cancellation?.Cancel();
         JournalRequested = ShowJournal;
         ExportRequested = () => _ = RunAsyncCommand(ExportDiagnostics);
@@ -193,6 +204,7 @@ public sealed partial class DesktopViewModel : IDisposable, IAsyncDisposable
         Queue.CanResumeBatch = batch => CanUseBatchAccount(batch) &&
             (batch.Kind == "Скачивание" ? batch.AccountKey != null : files.CanResume(batch.TargetKey));
         ConfigureQueueStorage();
+        ConfigureBackup(services.AppSets);
         Updates.GuiVersionStatus = "Установлена версия " + AppInfo.Version;
         StateView(); RefreshFiles();
         Func<Task> showReport = () => lastReport == null ? Task.CompletedTask : Interaction.ShowText("Итог операции", lastReport.Details);
@@ -205,8 +217,8 @@ public sealed partial class DesktopViewModel : IDisposable, IAsyncDisposable
         OpenFolderCommand = Command(() => SystemIntegration.Open(paths.Downloads));
         journalTimer = Tasks.Own(Interaction.Repeat(TimeSpan.FromMilliseconds(150), () =>
         {
-            FlushJournal(); if (IsBusy) RenderQueue();
-            if (IsBusy && DateTime.UtcNow - lastQueueSave > TimeSpan.FromSeconds(2)) SaveQueue();
+            FlushJournal(); RefreshPause(); if (IsBusy) RenderQueue();
+            if (queueDirty && queueWrite.IsCompleted && DateTime.UtcNow - lastQueueSave > TimeSpan.FromSeconds(2)) SaveQueue();
         }));
         foreach (var feature in Features) feature.ConfigureCommands();
         ConfigureCommands(); ApplyActions();
@@ -244,6 +256,7 @@ public sealed partial class DesktopViewModel : IDisposable, IAsyncDisposable
         catch (OperationCanceledException) { Log(name + ": время ожидания истекло."); }
         catch (Exception e) { Log(name + ": " + e.Message); }
     }
+    Task shutdown;
     public Task ShutdownAsync()
     {
         if (!IsClosing)
@@ -252,7 +265,14 @@ public sealed partial class DesktopViewModel : IDisposable, IAsyncDisposable
             CancelCommand.Refresh(); ShowJournalCommand.Refresh(); ExportCommand.Refresh();
             Queue.SetBusy(true); Device.SetBusy(true); ApplyActions();
         }
-        return Tasks.StopAsync();
+        return shutdown ??= FlushOnShutdown();
+    }
+
+    async Task FlushOnShutdown()
+    {
+        await Tasks.StopAsync();
+        if (queueDirty) SaveQueue();
+        await queueWrite;
     }
     public bool RequestClose()
     {
@@ -268,12 +288,12 @@ public sealed partial class DesktopViewModel : IDisposable, IAsyncDisposable
     }
     async Task CloseAfterShutdown(Task pending)
     {
-        await pending; SaveQueue(); Interaction.Close();
+        await pending; Interaction.Close();
     }
     public void Dispose()
     {
         if (disposed) return;
-        disposed = true; _ = ShutdownAsync(); SaveQueue();
+        disposed = true; _ = ShutdownAsync();
     }
     public async ValueTask DisposeAsync() { await ShutdownAsync(); Dispose(); }
 }

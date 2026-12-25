@@ -18,6 +18,16 @@ public static class ErrorLocalizer
         var s=(text ?? "").ToLowerInvariant();
         bool Lockdown(params int[] codes) { if(!s.Contains("lockdown")) return false; foreach(var code in codes) if(Regex.IsMatch(s,@"(?:error(?: code)?[ :]+|\()[ ]*"+code+@"\b")) return true; return false; }
         bool Has(params string[] fragments) { foreach(var f in fragments) if(s.Contains(f)) return true; return false; }
+        if (Has("проверка ipa не пройдена", "движок не создал ipa", "файл докачки ipa недоступен", "md5 mismatch", "chunk verification failed"))
+            return new(FailureCode.Verification, "Не удалось проверить загрузку", "Файл отсутствует, повреждён или его данные расходятся с запросом.",
+                "Проверьте свободное место и повторите загрузку. При повторной ошибке очистите кэш IPA в настройках.");
+        if (Has("недостаточно места для ipa на компьютере"))
+            return new(FailureCode.Storage, "На диске мало места", text, "Освободите место для исходного архива и готовой копии IPA.");
+        if (Has("подключите iphone и проверьте связь", "нет подтверждённой версии"))
+            return new(FailureCode.Incompatible, "Подбор версии недоступен", text, "Проверьте выбранный iPhone и сведения о версиях приложения.");
+        if (Has("apptranslocation", "read-only file system"))
+            return new(FailureCode.Storage, "Папка доступна только для чтения", "Система запретила запись.",
+                OperatingSystem.IsMacOS() ? "Закройте приложение, перенесите его через Finder в «Программы» и откройте оттуда." : "Выберите папку с правом записи.");
         if(Lockdown(-20,-21,-29,-31) || Has("invalidhostid","invalid hostid","invalid host id","invalid_host_id","not paired","invalid conf","invalid pair record"))
             return new(FailureCode.Pairing,"Нарушено доверие между iPhone и компьютером","Запись сопряжения отсутствует или больше не соответствует этому iPhone.","Подключите выбранный iPhone по USB, разблокируйте и подтвердите «Доверять». Программа попробует восстановить сопряжение.");
         if(Lockdown(-19) || Has("pairingdialogresponsepending","pairing dialog response pending","accept the trust","trust dialog on","pairing_dialog_response_pending"))

@@ -5,16 +5,18 @@ namespace IpaDesktop
     /// <summary>Оценка записи по монотонным отсчётам размера одного файла, без вывода объёма из округлённых процентов.</summary>
     public sealed class FileTransferMeter
     {
-        readonly Queue<Tuple<double, long>> samples = new Queue<Tuple<double, long>>();
+        readonly Queue<(double Time, long Bytes)> samples = new();
         public void Reset() { samples.Clear(); }
         public FileTransferSample Sample(long bytes, double seconds)
         {
             if (bytes < 0 || Double.IsNaN(seconds) || Double.IsInfinity(seconds) || seconds < 0) throw new ArgumentException("Некорректное измерение передачи.");
             if (samples.Count > 0 && (seconds <= LastTime || bytes < LastBytes)) Reset();
-            samples.Enqueue(Tuple.Create(seconds, bytes)); LastTime = seconds; LastBytes = bytes;
-            while (samples.Count > 8 || (samples.Count > 1 && seconds - samples.Peek().Item1 > 3.5)) samples.Dequeue();
-            var first = samples.Peek(); double elapsed = seconds - first.Item1;
-            return new FileTransferSample { Bytes = bytes, BytesPerSecond = elapsed >= 0.5 ? (double?)(bytes - first.Item2) / elapsed : null };
+            samples.Enqueue((seconds, bytes));
+            LastTime = seconds;
+            LastBytes = bytes;
+            while (samples.Count > 64 || (samples.Count > 1 && seconds - samples.Peek().Time > 3.5)) samples.Dequeue();
+            var first = samples.Peek(); double elapsed = seconds - first.Time;
+            return new FileTransferSample { Bytes = bytes, BytesPerSecond = elapsed >= 0.5 ? (double?)(bytes - first.Bytes) / elapsed : null };
         }
         double LastTime; long LastBytes;
     }

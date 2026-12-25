@@ -16,6 +16,23 @@ namespace IpaDesktop
             if (ids.Count == 0 || ids.Count > 50 || ids.Any(x => !AppSetStore.ValidId(x))) throw new ArgumentException("Введите от 1 до 50 числовых ID версий через запятую или пробел (до 20 цифр каждый).");
             return ids;
         }
+        internal static async Task<AppVersionRow> FindCompatibleAsync(IAppVersions source, string id, string ios, CancellationToken ct)
+        {
+            var current = AppCompatibility.Parse(ios);
+            if (current == null) throw new InvalidOperationException("Подключите iPhone и проверьте связь на вкладке «iPhone и IPA».");
+            var rows = await source.ListAsync(id, ct);
+            foreach (var row in rows)
+            {
+                ct.ThrowIfCancellationRequested();
+                await source.ReadAsync(id, row, ct);
+                var minimum = AppCompatibility.Parse(row.MinimumOS);
+                if (minimum != null && minimum <= current &&
+                    row.Platforms.Split(',', StringSplitOptions.TrimEntries).Contains("iPhoneOS", StringComparer.OrdinalIgnoreCase))
+                    return row;
+            }
+            throw new InvalidOperationException("Для iOS " + ios + " нет подтверждённой версии. Проверьте сведения в «Все версии».");
+        }
+
         public async Task<List<AppVersionRow>> ListAsync(string appId, CancellationToken ct)
         {
             if (!AppSetStore.ValidId(appId)) throw new ArgumentException("Некорректный App Store ID.");

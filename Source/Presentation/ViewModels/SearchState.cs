@@ -52,6 +52,7 @@ public sealed partial class SearchViewModel
     public OperationCommand AddReferencesCommand { get; private set; }
     public OperationCommand SearchCommand { get; private set; }
     public OperationCommand VersionsCommand { get; private set; }
+    public OperationCommand CompatibleCommand { get; private set; }
     public OperationCommand VersionTableCommand { get; private set; }
     public OperationCommand VersionInfoCommand { get; private set; }
     public OperationCommand AddChosenCommand { get; private set; }
@@ -66,6 +67,7 @@ public sealed partial class SearchViewModel
         AddReferencesCommand?.SetAvailability(() => !busy && !String.IsNullOrWhiteSpace(References));
         SearchCommand?.SetAvailability(() => !busy && SearchEnabled);
         VersionsCommand?.SetAvailability(() => !busy && true);
+        CompatibleCommand?.SetAvailability(() => !busy && VersionTableEnabled);
         VersionTableCommand?.SetAvailability(() => !busy && VersionTableEnabled);
         VersionInfoCommand?.SetAvailability(() => !busy && VersionInfoEnabled);
         AddChosenCommand?.SetAvailability(() => !busy && AddChosenEnabled);
@@ -79,6 +81,7 @@ public sealed partial class SearchViewModel
         AddReferencesCommand?.Refresh();
         SearchCommand?.Refresh();
         VersionsCommand?.Refresh();
+        CompatibleCommand?.Refresh();
         VersionTableCommand?.Refresh();
         VersionInfoCommand?.Refresh();
         AddChosenCommand?.Refresh();
