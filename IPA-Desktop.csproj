@@ -10,7 +10,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationIcon>Assets/App.ico</ApplicationIcon>
-    <Version>1.4.0</Version>
+    <Version>1.4.1</Version>
     <Description>IPA Desktop: iPhone installation, downloads and operation queue with connection recovery</Description>
     <PublishTrimmed>true</PublishTrimmed>
     <TrimMode>partial</TrimMode>
@@ -20,21 +20,21 @@
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="12.2.1" />
-    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
-    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
-    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
-    <PackageReference Include="HarfBuzzSharp" Version="15.0.0" />
-    <PackageReference Include="SkiaSharp" Version="4.158.0" />
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.158.0" />
-    <PackageReference Include="SkiaSharp.NativeAssets.WebAssembly" Version="4.158.0" />
-    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="15.0.0" />
-    <PackageReference Include="HarfBuzzSharp.NativeAssets.WebAssembly" Version="15.0.0" />
-    <PackageReference Include="MicroCom.Runtime" Version="0.11.7" />
-    <PackageReference Include="Tmds.DBus.Protocol" Version="0.95.2" />
-    <PackageReference Include="System.ServiceProcess.ServiceController" Version="11.0.0" />
-    <PackageReference Include="System.Windows.Extensions" Version="11.0.0" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" />
+    <PackageReference Include="HarfBuzzSharp" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+    <PackageReference Include="SkiaSharp.NativeAssets.WebAssembly" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.WebAssembly" />
+    <PackageReference Include="MicroCom.Runtime" />
+    <PackageReference Include="Tmds.DBus.Protocol" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" />
+    <PackageReference Include="System.Windows.Extensions" />
     <Compile Include="Source/**/*.cs" />
     <AvaloniaResource Include="Assets/**" />
     <EmbeddedResource Include="package-files.json" LogicalName="IpaDesktop.PackageFiles.json" />

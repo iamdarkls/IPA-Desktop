@@ -192,6 +192,13 @@ public static class DownloadMeterContract {
   Assert(progress.Feed("PROGRESS:1048576:0")&&progress.Indeterminate&&progress.TransferText.Contains("измерение скорости"),"Unknown total hid received bytes or invented a percentage");
   Assert(progress.Feed("PROGRESS:2097152:4194304")&&progress.ItemPercent==50&&progress.TransferText.Contains(" / "),"Engine byte counts did not report volume and percentage");
   Assert(progress.Feed(update.Message)&&progress.TransferText.Contains(" / "),"Temporary file sample replaced engine metrics");
+  var measured = progress.Snapshot();
+  Assert(progress.Feed("PROGRESS:60"), "Legacy progress message was rejected");
+  var next = progress.Snapshot();
+  Assert(next.ItemPercent == 60 && next.TransferText == measured.TransferText && next.Text.Contains(next.TransferText),
+      "Percentage-only update discarded engine metrics");
+  progress.Begin("Скачивание", 1, 1, "Next");
+  Assert(!progress.TransferText.Contains(" / "), "Metrics leaked to the next download");
   Assert(!progress.Feed("PROGRESS:9223372036854775808:100"),"Overflowing byte count was accepted");
   progress.Begin("Установка",1,1,"Test");
   Assert(!progress.Feed(update.Message)&&!progress.Feed("PROGRESS:2:4"),"Download measurement leaked into install progress");

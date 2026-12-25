@@ -48,6 +48,25 @@ public sealed class LibraryAndRecoveryTests
   Assert.Equal("Fixture App.ipa", Path.GetFileName(await downloads.DownloadFileAsync(item, token)));
  }
 
+ [Fact] public void DownloadNamesRespectUnicodeAndPortableFileLimits()
+ {
+  var item = new DownloadItem { Name = new string('a', 47) + "📱", ID = "123" };
+  var options = new State { IpaNameAppId = true };
+  var details = new IpaDetails { AppName = new string('b', 63) + "📱" };
+  Assert.DoesNotContain('\uD83D', IpaFileName.Temporary(item));
+  Assert.Equal(new string('b', 63) + " — 123", IpaFileName.Stem(item, details, options));
+
+  details.AppName = new string('界', 64);
+  details.Version = new string('版', 20);
+  details.MinimumOS = new string('号', 12);
+  var stem = IpaFileName.Stem(item, details, options);
+  Assert.EndsWith(" — 123", stem);
+  Assert.InRange(Encoding.UTF8.GetByteCount(stem + " (1000).ipa"), 1, 255);
+  item.Name = "CON.txt";
+  Assert.StartsWith("_CON.txt-", IpaFileName.Temporary(item));
+  Assert.Equal("_CON.txt — 123", IpaFileName.Stem(item, new IpaDetails(), options));
+ }
+
  sealed class NamingTool : IAppToolClient
  {
   public Task<Result> RunAsync(string[] args, CancellationToken ct, bool publish)

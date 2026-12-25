@@ -1,21 +1,21 @@
 # Зависимости и ограничения совместимости
 
-Проверено 2 декабря 2026 года. Версии закреплены в IPA-Desktop.csproj и Tests/Modern/IPA-Desktop.Tests.csproj.
+Проверено 25 декабря 2026 года. Версии пакетов приложения и тестов закреплены в [Directory.Packages.props](Directory.Packages.props), версия SDK — в [global.json](global.json).
 
 | Компонент | Версия |
 |---|---|
-| .NET SDK / runtime | 11.0.100 / 11.0.0 |
-| Avalonia / Desktop / Inter / Fluent / Headless | 12.2.1 |
+| .NET SDK / runtime | 11.0.101 / 11.0.1 |
+| Avalonia / Desktop / Inter / Fluent / Headless | 12.2.2 |
 | Avalonia.Controls.DataGrid | 12.1.2 |
-| SkiaSharp и нативные пакеты | 4.158.0 |
-| HarfBuzzSharp и нативные пакеты | 15.0.0 |
+| SkiaSharp и нативные пакеты | 4.159.0 |
+| HarfBuzzSharp и нативные пакеты | 15.0.0.100 |
 | MicroCom.Runtime | 0.11.7 |
 | Tmds.DBus.Protocol | 0.95.2 |
-| System.ServiceProcess.ServiceController / System.Windows.Extensions | 11.0.0 |
-| Microsoft.NET.Test.Sdk / xunit.runner.visualstudio | 18.12.0 / 4.0.1 |
-| xunit.v3 / Microsoft.Testing.Platform | 4.0.3 / 2.5.2 |
-| xunit.analyzers | 2.3.0 |
-| Microsoft.Extensions.TimeProvider.Testing | 11.0.1 |
+| System.ServiceProcess.ServiceController / System.Windows.Extensions | 11.0.1 |
+| Microsoft.NET.Test.Sdk / xunit.runner.visualstudio | 18.13.0 / 4.0.2 |
+| xunit.v3 / Microsoft.Testing.Platform | 4.0.4 / 2.5.3 |
+| xunit.analyzers | 2.4.0 |
+| Microsoft.Extensions.TimeProvider.Testing | 11.1.0 |
 | actions/setup-dotnet | 6.1.0 |
 
 ## Проверенные исключения
@@ -28,9 +28,9 @@
 
 ## Инструменты iPhone и сборка
 
-ipatool основан на стабильном Sorvigolova/ipatool 1.3.8 с нашими защитными изменениями (1.3.8.2). Device-tools 1.0.9 использует libplist 2.8.1, libtatsu 1.1.1, закреплённые исходники, проверенный патч чтения placeholder и собственный ipa-device-events; версии источников и проверенных стабильных релизов перечислены в Tools/DeviceTools/pins.json и stable.json.
+ipatool основан на стабильном Sorvigolova/ipatool 1.3.8 с нашими защитными изменениями (1.3.8.2). Device-tools 1.0.11 использует libplist 2.9.0, libtatsu 1.2.0, закреплённые исходники, проверенный патч чтения placeholder и собственный ipa-device-events; версии источников и проверенных стабильных релизов перечислены в Tools/DeviceTools/pins.json и stable.json.
 
-Нативные зависимости MSYS2 устанавливаются сборкой через pacman с обновлением базы; точные установленные версии записываются в msys2-packages.txt исходного архива комплекта. Тег msys2/setup-msys2@v2 на момент проверки указывает на 2.34.0. Остальные GitHub Actions уже актуальны.
+Нативные зависимости MSYS2 устанавливаются сборкой через pacman с обновлением базы; точные установленные версии записываются в msys2-packages.txt исходного архива комплекта. Тег msys2/setup-msys2@v2 на момент проверки указывает на 2.35.0. Остальные GitHub Actions уже актуальны.
 
 ## Повторная проверка
 

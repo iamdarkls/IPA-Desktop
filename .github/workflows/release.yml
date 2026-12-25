@@ -2,7 +2,7 @@ name: Desktop release
 on:
   push:
     branches: [main]
-    paths: ['IPA-Desktop.csproj', 'MainWindow.axaml', 'App.axaml', 'Source/**', 'Tests/**', 'Scripts/**', '.github/workflows/release.yml', 'Tools/AccountSafety/**', 'Tools/Portable/**', 'global.json', 'Directory.Build.props']
+    paths: ['IPA-Desktop.csproj', 'MainWindow.axaml', 'App.axaml', 'Source/**', 'Tests/**', 'Scripts/**', '.github/workflows/release.yml', 'Tools/AccountSafety/**', 'Tools/Portable/**', 'global.json', 'Directory.Build.props', 'Directory.Packages.props']
   workflow_dispatch:
 permissions:
   contents: write
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/cache@v6.1.0
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ matrix.rid }}-${{ hashFiles('**/*.csproj', 'global.json') }}
+          key: nuget-${{ runner.os }}-${{ matrix.rid }}-${{ hashFiles('**/*.csproj', 'Directory.*.props', 'global.json') }}
           restore-keys: nuget-${{ runner.os }}-${{ matrix.rid }}-
       - name: Install Linux desktop runtime
         if: runner.os == 'Linux'

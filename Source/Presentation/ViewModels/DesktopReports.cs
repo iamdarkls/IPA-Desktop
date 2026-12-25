@@ -108,13 +108,14 @@ namespace IpaDesktop
         /// <summary>Отрисовывает снимок прогресса в UI-потоке без прямого доступа фоновых процессов к Avalonia.</summary>
         void RenderQueue()
         {
-            OperationDetail = queueProgress.StatusText;
-            TransferDetail = queueProgress.TransferText;
-            ProgressTip = queueProgress.Text;
-            Queue.Measure(queueProgress.ItemPercent, queueProgress.TransferText);
-            if (!queueProgress.Active) return;
-            Indeterminate = IsBusy && queueProgress.Indeterminate;
-            Progress = queueProgress.Value;
+            var progress = queueProgress.Snapshot();
+            OperationDetail = progress.StatusText;
+            TransferDetail = progress.TransferText;
+            ProgressTip = progress.Text;
+            if (!progress.Active) return;
+            Queue.Measure(progress.ItemPercent, progress.TransferText);
+            Indeterminate = IsBusy && progress.Indeterminate;
+            Progress = progress.Value;
         }
         /// <summary>Передаёт метрики прогрессу, а обычные сообщения — в ограниченный буфер журнала.</summary>
         internal void Log(string text)
