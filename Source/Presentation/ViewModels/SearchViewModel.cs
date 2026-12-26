@@ -34,54 +34,16 @@ namespace IpaDesktop
             {
                 if (change.PropertyName != nameof(Query)) return;
                 searchSession.Change(Query);
-                if (String.IsNullOrWhiteSpace(Query)) { Apps.Items = null; ApplyActions(); }
+                EmptyTitle = "Поиск приложений";
+                if (Apps.Items.Count > 0) Apps.Items = null;
+                RefreshActions();
             };
-            SearchCommand = Command(delegate
+            SearchCommand = Command(() =>
             {
-                string query = (Query ?? "").Trim();
-                if (query.Length == 0) return;
+                var query = Query?.Trim();
+                if (string.IsNullOrEmpty(query)) return;
                 int request = searchSession.Revision;
-                Work("Поиск приложений…", async delegate (CancellationToken ct)
-                {
-                    if (AppStoreReference.TryGetId(query, out var id))
-                    {
-                        if (searchSession.IsCurrent(request)) Apps.Items = new[]
-                        {
-                            new AppRow
-                            {
-                                Name = "Приложение по ID " + id, ID = id
-                            }
-                        };
-                    }
-                    else
-                    {
-                        var local = await catalog.SearchAsync(query, ct);
-                        if (!searchSession.IsCurrent(request)) return;
-                        Apps.Items = local;
-                        Log("Найдено в каталогах: " + local.Count);
-                        try
-                        {
-                            var r = await tools.RunAsync(new[]
-                            {
-                                "search", query, "--limit", "10"
-                            }, ct, false);
-                            ToolResponse.Ensure(r);
-                            if (!searchSession.IsCurrent(request)) return;
-                            Apps.Items = ToolResponse.MergeApps(local, ToolResponse.ParseApps(r.Output));
-                        }
-                        catch (OperationCanceledException)
-                        {
-                            throw;
-                        }
-                        catch (Exception e)
-                        {
-                            if (!searchSession.IsCurrent(request)) return;
-                            if (local.Count == 0) throw;
-                            Log("App Store: " + e.Message + ". Показаны результаты каталога.");
-                        }
-                    }
-                    if (searchSession.IsCurrent(request)) Apps.SelectedIndex = 0;
-                });
+                Work("Поиск приложений…", ct => SearchAsync(query, request, ct));
             });
             AddReferencesCommand = Command(() =>
             {
@@ -195,7 +157,7 @@ namespace IpaDesktop
             {
                 if (busy) return Task.CompletedTask;
                 var row = item as AppRow;
-                if (row == null || chosen.Snapshot().Any(x => x.ID == row.ID)) return Task.CompletedTask;
+                if (row == null) return Task.CompletedTask;
                 var combo = VersionList;
                 chosen.AddVariant(row, combo.SelectedIndex > 0 && versionApp == row.ID ? Convert.ToString(combo.SelectedItem) : null);
                 RefreshChosen(); return Task.CompletedTask;
@@ -225,14 +187,60 @@ namespace IpaDesktop
             ForgetDownloadErrorsCommand = Command(delegate { failedDownloads.Clear(); ApplyActions(); });
 
         }
-        /// <summary>Возвращает текущий выбор, а при пустой очереди — независимый снимок последнего пакета.</summary>
+        async Task SearchAsync(string query, int request, CancellationToken ct)
+        {
+            EmptyTitle = "Ищем приложения…";
+            try
+            {
+                if (AppStoreReference.TryGetId(query, out var id))
+                {
+                    if (searchSession.IsCurrent(request))
+                        Apps.Items = [new AppRow { Name = "Приложение по ID " + id, ID = id }];
+                }
+                else
+                {
+                    var local = await catalog.SearchAsync(query, ct);
+                    if (!searchSession.IsCurrent(request)) return;
+                    Apps.Items = local;
+                    RefreshActions();
+                    Log("Найдено в каталогах: " + local.Count);
+                    try
+                    {
+                        var result = await tools.RunAsync(["search", query, "--limit", "10"], ct, false);
+                        if (!searchSession.IsCurrent(request)) return;
+                        ToolResponse.Ensure(result);
+                        Apps.Items = ToolResponse.MergeApps(local, ToolResponse.ParseApps(result.Output));
+                    }
+                    catch (Exception error) when (error is not OperationCanceledException && local.Count > 0)
+                    {
+                        if (!searchSession.IsCurrent(request)) return;
+                        Log("App Store: " + error.Message + ". Показаны результаты каталога.");
+                    }
+                }
+                if (!searchSession.IsCurrent(request)) return;
+                if (Apps.Items.Count == 0) EmptyTitle = "Ничего не найдено";
+                else Apps.SelectedIndex = 0;
+            }
+            catch (Exception error)
+            {
+                if (searchSession.IsCurrent(request))
+                    EmptyTitle = error is OperationCanceledException ? "Поиск отменён" : "Поиск недоступен";
+                throw;
+            }
+        }
+
         internal void ResetClientSelection()
         {
             chosen.Clear(); lastDownloads.Clear(); failedDownloads.Clear();
             Apps.SelectedItems.Clear();
-            Query = ""; SearchSet = ""; SearchSetStatus = "";
+            References = "";
+            Query = "";
+            Apps.Items = null;
+            SearchSet = "";
+            SearchSetStatus = "";
             RefreshChosen();
         }
+        /// <summary>Возвращает текущий выбор, а при пустой очереди — независимый снимок последнего пакета.</summary>
         internal List<DownloadItem> SelectedDownloads()
         {
             return chosen.Count > 0 ? chosen.Snapshot() : lastDownloads.Select(x => new DownloadItem { ID = x.ID, Name = x.Name, VersionID = x.VersionID }).ToList();
@@ -281,7 +289,8 @@ namespace IpaDesktop
         /// <summary>Пересчитывает доступность действий по состоянию выбора и выполняемой операции.</summary>
         public override void RefreshActions()
         {
-            SearchEmptyVisible = Apps.Items == null || !Apps.Items.Cast<object>().Any();
+            SearchEmptyVisible = Apps.Items.Count == 0;
+            SelectionPanelVisible = chosen.Count > 0 || lastDownloads.Count > 0 || failedDownloads.Count > 0;
             RetryDownloadsEnabled = !busy && failedDownloads.Count > 0 && !protection.RequiresLogin;
             RetryDownloadsLabel = "Повторить ошибки (" + failedDownloads.Count + ")";
             RetryDownloadsTip = String.Join(Environment.NewLine, failedDownloads.Snapshot().Select(x => x.Label));

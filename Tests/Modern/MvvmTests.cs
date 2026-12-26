@@ -55,6 +55,16 @@ public sealed class MvvmTests
         Assert.Equal("123", Assert.Single(model.Search.Apps.Items).ID);
         await model.Search.AddChosenCommand.ExecuteAsync();
         Assert.Equal("123", Assert.Single(model.Search.ChosenAppsOptions).ID);
+        model.Search.Query = "456";
+        Assert.Empty(model.Search.Apps.Items);
+        Assert.False(model.Search.AddChosenCommand.CanExecute(null));
+        Assert.True(model.Search.SelectionPanelVisible);
+        model.Search.References = "id789";
+        model.Search.ResetClientSelection();
+        Assert.Empty(model.Search.References);
+        Assert.False(model.Search.SelectionPanelVisible);
+        model.Search.References = "123";
+        await model.Search.AddReferencesCommand.ExecuteAsync();
         var pending = model.RunWorkAsync("Wait", ct => Task.Delay(Timeout.Infinite, ct));
         Assert.True(model.IsBusy); Assert.False(model.Search.DownloadCommand.CanExecute(null));
         model.CancelCommand.Execute(null); Assert.False(await pending);

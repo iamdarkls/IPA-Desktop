@@ -1,37 +1,26 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:ui="using:IpaDesktop" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="IPA Desktop" Width="1200" Height="880" MinWidth="940" MinHeight="720" WindowStartupLocation="CenterScreen" Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource TextBrush}" FontSize="14" UseLayoutRounding="True" x:Class="IpaDesktop.MainWindow" x:DataType="ui:DesktopViewModel">
-  <Grid Margin="28,20,28,18">
+  <Grid Margin="24,18,24,14">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
-    <Grid>
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <StackPanel>
-        <StackPanel Orientation="Horizontal">
-          <Image x:Name="BrandIcon" Width="40" Height="40" Margin="0,0,12,0" />
-          <TextBlock Text="IPA Desktop" FontSize="26" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <Border Background="#23354E" CornerRadius="6" Padding="8,4" Margin="12,0,0,0" VerticalAlignment="Center">
-            <TextBlock x:Name="GuiVersionBadge" Foreground="#AFCDF7" FontSize="12" Text="{CompiledBinding GuiVersionBadge}" />
-          </Border>
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Margin="0,0,0,12">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="12">
+        <Image x:Name="BrandIcon" Width="44" Height="44" />
+        <StackPanel VerticalAlignment="Center" Spacing="2">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Text="IPA Desktop" FontSize="21" FontWeight="SemiBold" />
+            <Border CornerRadius="6" Background="{DynamicResource SelectionBrush}" Padding="7,2" VerticalAlignment="Center">
+              <TextBlock x:Name="GuiVersionBadge" Foreground="{DynamicResource AccentTextBrush}" FontSize="11" Text="{CompiledBinding GuiVersionBadge}" />
+            </Border>
+          </StackPanel>
+          <TextBlock x:Name="AccountLabel" MaxWidth="225" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{DynamicResource MutedBrush}" Text="{CompiledBinding Account.AccountLabel}" ToolTip.Tip="{CompiledBinding Account.AccountLabel}" />
         </StackPanel>
-        <TextBlock Text="Поиск, загрузка и установка приложений для iPhone" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,12">
-          </TextBlock>
       </StackPanel>
-      <StackPanel Grid.Column="1" HorizontalAlignment="Right">
-        <TextBlock x:Name="EngineVersion" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Right" Text="{CompiledBinding Updates.EngineVersion}" />
-        <Button x:Name="UpdateEngineNow" ui:ActionIcon.Kind="Refresh" Content="Обновить движок" Classes="primary" HorizontalAlignment="Right" Margin="0,6,0,0" IsVisible="{CompiledBinding Updates.EngineUpdateNeeded}" Command="{CompiledBinding Updates.CheckUpdateCommand}" />
-        <TextBlock x:Name="AccountLabel" MaxWidth="340" TextWrapping="Wrap" TextAlignment="Right" Margin="0,6,0,0" Foreground="{DynamicResource MutedBrush}" Text="{CompiledBinding Account.AccountLabel}" />
-      </StackPanel>
-    </Grid>
-    <StackPanel Grid.Row="1">
-      <TextBlock x:Name="UpdateNotice" Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,0,8" Text="{CompiledBinding Updates.UpdateNotice}" IsVisible="{CompiledBinding Updates.UpdateNoticeVisible}" />
-      <WrapPanel x:Name="AccountActions">
-        <Button x:Name="Login" ui:ActionIcon.Kind="User" Content="Войти в Apple Account" Classes="primary" IsEnabled="{CompiledBinding Account.LoginEnabled}" Command="{CompiledBinding Account.LoginCommand}" />
+      <WrapPanel x:Name="AccountActions" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <Button x:Name="Login" ui:ActionIcon.Kind="User" Content="Войти в Apple Account" Classes="signin" IsEnabled="{CompiledBinding Account.LoginEnabled}" Command="{CompiledBinding Account.LoginCommand}" />
         <Button x:Name="NextClient" ui:ActionIcon.Kind="Logout" Content="Следующий клиент" IsVisible="{CompiledBinding Account.NextClientVisible}" Command="{CompiledBinding Account.NextClientCommand}" />
         <Button x:Name="OpenFolder" ui:ActionIcon.Kind="Folder" Content="Папка IPA" Command="{CompiledBinding OpenFolderCommand}" />
         <Button x:Name="ShowJournal" Content="Журнал" ui:ActionIcon.Kind="Journal" Command="{CompiledBinding ShowJournalCommand}" />
@@ -50,6 +39,10 @@
         </Button>
         <Button x:Name="AccountSafetyReview" ui:ActionIcon.Kind="Shield" Content="Ограничения входа" IsVisible="{CompiledBinding Account.AccountSafetyReviewVisible}" IsEnabled="{CompiledBinding Account.AccountSafetyReviewEnabled}" Command="{CompiledBinding Account.AccountSafetyReviewCommand}" />
       </WrapPanel>
+    </Grid>
+    <StackPanel Grid.Row="1">
+      <TextBlock x:Name="UpdateNotice" Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,0,8" Text="{CompiledBinding Updates.UpdateNotice}" IsVisible="{CompiledBinding Updates.UpdateNoticeVisible}" />
+      <Button x:Name="UpdateEngineNow" ui:ActionIcon.Kind="Refresh" Content="Обновить движок" Classes="primary" HorizontalAlignment="Right" Margin="0,0,0,8" IsVisible="{CompiledBinding Updates.EngineUpdateNeeded}" Command="{CompiledBinding Updates.CheckUpdateCommand}" />
       <TextBlock x:Name="AccountSafetyStatus" TextWrapping="Wrap" Foreground="#EAC58C" Margin="0,6,0,8" Text="{CompiledBinding Account.AccountSafetyStatus}" IsVisible="{CompiledBinding Account.AccountSafetyStatusVisible}" />
       <Border x:Name="ConnectionNotice" Classes="connection-card notice-motion" Margin="0,8,0,0" Padding="16,12" Background="#172C40" BorderBrush="#458ACA" BorderThickness="1" CornerRadius="10" IsVisible="{CompiledBinding ConnectionNoticeVisible}">
         <StackPanel Spacing="5">
@@ -58,31 +51,39 @@
         </StackPanel>
       </Border>
     </StackPanel>
-    <TabControl SelectedIndex="{CompiledBinding SelectedTab, Mode=TwoWay}" Classes="navigation" Grid.Row="2" Margin="0,8,0,8">
+    <TabControl SelectedIndex="{CompiledBinding SelectedTab, Mode=TwoWay}" Classes="navigation" Grid.Row="2" Margin="0,0,0,8">
       <TabControl.PageTransition>
         <CrossFade Duration="0:0:0.15" />
       </TabControl.PageTransition>
       <TabItem x:Name="SearchTab" Header="Поиск" ui:ActionIcon.Kind="Search">
-        <Grid Margin="16,12">
+        <Grid Margin="0,16,0,4">
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
-          <Grid Height="40" Margin="0,0,0,8">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition />
-              <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBox x:Name="Query" Padding="12,6" VerticalContentAlignment="Center" PlaceholderText="Название приложения или App Store ID" ToolTip.Tip="Название или числовой App Store ID" Text="{CompiledBinding Search.Query, Mode=TwoWay}">
+          <Grid Height="46" Margin="0,0,0,12" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+            <TextBox x:Name="Query" Padding="16,8" FontSize="15" VerticalContentAlignment="Center" PlaceholderText="Название приложения, ссылка App Store или ID" ToolTip.Tip="Название или числовой App Store ID" Text="{CompiledBinding Search.Query, Mode=TwoWay}">
               <TextBox.KeyBindings>
                 <KeyBinding Gesture="Enter" Command="{CompiledBinding Search.SearchCommand}" />
               </TextBox.KeyBindings>
             </TextBox>
-            <Button x:Name="Search" ui:ActionIcon.Kind="Search" Content="Найти" Classes="primary" Grid.Column="1" Margin="10,0,0,0" IsEnabled="{CompiledBinding Search.SearchEnabled}" Command="{CompiledBinding Search.SearchCommand}" />
+            <Button x:Name="Search" ui:ActionIcon.Kind="Search" Content="Найти" Classes="primary" Grid.Column="1" Height="46" Padding="22,6" Margin="0" IsEnabled="{CompiledBinding Search.SearchEnabled}" Command="{CompiledBinding Search.SearchCommand}" />
+            <Button x:Name="ImportList" Grid.Column="2" ui:ActionIcon.Kind="List" Content="Добавить список" Height="46" Margin="0">
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight">
+                  <StackPanel Width="330" Spacing="10">
+                    <TextBlock Text="Ссылки App Store и ID" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock Text="До 100 приложений. Разделяйте записи пробелом, запятой или переносом строки." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+                    <TextBox x:Name="DownloadReferences" PlaceholderText="Ссылки App Store и ID" AcceptsReturn="True" MinHeight="92" MaxHeight="180" MaxLength="24000" TextWrapping="Wrap" Text="{CompiledBinding Search.References, Mode=TwoWay}" AutomationProperties.Name="Список ссылок App Store и ID" />
+                    <Button Content="Добавить список" ui:ActionIcon.Kind="Plus" Classes="primary" Margin="0" Command="{CompiledBinding Search.AddReferencesCommand}" />
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
           </Grid>
-          <Border x:Name="AppsFrame" Classes="table-frame" Grid.Row="1" Margin="0,2,0,4">
+          <Border x:Name="AppsFrame" IsVisible="{CompiledBinding !Search.SearchEmptyVisible}" Classes="table-frame" Grid.Row="1" Margin="0,2,0,4">
             <DataGrid x:Name="Apps" SelectionMode="Extended" ItemsSource="{CompiledBinding Search.Apps.Items}" IsEnabled="{CompiledBinding Search.Apps.IsEnabled}" ui:SelectionBinding.Items="{CompiledBinding Search.Apps.SelectedItems}" ui:RowClickSelection.Command="{CompiledBinding Search.AddRowCommand}">
               <DataGrid.Columns>
                 <DataGridTextColumn x:DataType="ui:AppRow" Header="Приложение" Binding="{CompiledBinding Name}" Width="*" />
@@ -90,9 +91,33 @@
               </DataGrid.Columns>
             </DataGrid>
           </Border>
-          <TextBlock x:Name="SearchEmpty" Grid.Row="1" Margin="20,32,20,4" Text="Найдите приложение по названию или App Store ID" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" IsVisible="{CompiledBinding Search.SearchEmptyVisible}">
-            </TextBlock>
-          <WrapPanel Grid.Row="2" Margin="0,8,0,0">
+          <Border Grid.Row="1" Classes="search-stage" IsVisible="{CompiledBinding Search.SearchEmptyVisible}" ClipToBounds="True">
+            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" Margin="20">
+              <StackPanel HorizontalAlignment="Center" Spacing="8">
+                <Grid Width="244" Height="134" Margin="0,0,0,10">
+                  <Border Classes="tile" Background="#226478" RenderTransform="translate(-60px,10px) rotate(-17deg)">
+                    <ui:AppIcon Kind="Layers" Width="38" Height="38" Foreground="#A1F6EC" />
+                  </Border>
+                  <Border Classes="tile" Background="#394590" RenderTransform="translate(60px,10px) rotate(17deg)">
+                    <ui:AppIcon Kind="Phone" Width="40" Height="40" Foreground="#C5D8FF" />
+                  </Border>
+                  <Border Classes="tile" Width="98" Height="98" CornerRadius="26" RenderTransform="translateY(-7px)">
+                    <Border.Background>
+                      <LinearGradientBrush StartPoint="0%,0%" EndPoint="95%,100%">
+                        <GradientStop Color="#B699FF" Offset="0"/>
+                        <GradientStop Color="#8363F7" Offset="0.5"/>
+                        <GradientStop Color="#4945BE" Offset="1"/>
+                      </LinearGradientBrush>
+                    </Border.Background>
+                    <ui:AppIcon Kind="Search" Width="48" Height="48" Foreground="White" />
+                  </Border>
+                </Grid>
+                <TextBlock x:Name="SearchEmpty" FontSize="25" FontWeight="SemiBold" HorizontalAlignment="Center" Text="{CompiledBinding Search.EmptyTitle}" />
+                <TextBlock Text="Введите название, ссылку App Store или ID в строке поиска" Foreground="{DynamicResource MutedBrush}" FontSize="15" HorizontalAlignment="Center" />
+              </StackPanel>
+            </Viewbox>
+          </Border>
+          <WrapPanel Grid.Row="2" Margin="0,8,0,0" IsVisible="{CompiledBinding !Search.SearchEmptyVisible}">
             <Button x:Name="Versions" ui:ActionIcon.Kind="History" Content="Версии" Command="{CompiledBinding Search.VersionsCommand}" />
             <ComboBox x:Name="VersionList" Width="170" Margin="0,0,8,8" ItemsSource="{CompiledBinding Search.VersionList.Items}" IsEnabled="{CompiledBinding Search.VersionList.IsEnabled}" SelectedItem="{CompiledBinding Search.VersionList.SelectedItem, Mode=TwoWay}" />
             <Button x:Name="AddChosen" ui:ActionIcon.Kind="Plus" Content="Добавить" ToolTip.Tip="Добавить выделенные строки и выбранную версию. Можно также добавлять двойным кликом по строке." IsEnabled="{CompiledBinding Search.AddChosenEnabled}" Command="{CompiledBinding Search.AddChosenCommand}" />
@@ -107,9 +132,8 @@
                 </Flyout>
               </Button.Flyout>
             </Button>
-            <Button x:Name="Download" ui:ActionIcon.Kind="Download" Classes="primary" IsEnabled="{CompiledBinding Search.DownloadEnabled}" Content="{CompiledBinding Search.DownloadLabel}" Command="{CompiledBinding Search.DownloadCommand}" />
           </WrapPanel>
-          <Border Grid.Row="3" Classes="selection-card">
+          <Border Grid.Row="3" Classes="selection-card" IsVisible="{CompiledBinding Search.SelectionPanelVisible}" Margin="0,8,0,0">
             <Grid>
               <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -117,12 +141,11 @@
                 <RowDefinition Height="Auto" />
               </Grid.RowDefinitions>
               <DockPanel>
-                <Button x:Name="MoreDownloads" Content="Ещё" ui:ActionIcon.Kind="List" DockPanel.Dock="Right" Classes="toolbar" Margin="8,0,0,0" FontSize="12">
+            <Button x:Name="Download" DockPanel.Dock="Right" Margin="10,0,0,0" ui:ActionIcon.Kind="Download" Classes="primary" IsEnabled="{CompiledBinding Search.DownloadEnabled}" Content="{CompiledBinding Search.DownloadLabel}" Command="{CompiledBinding Search.DownloadCommand}" />
+                <Button x:Name="MoreDownloads" IsVisible="{CompiledBinding Search.ForgetDownloadErrorsEnabled}" Content="Ошибки" ui:ActionIcon.Kind="List" DockPanel.Dock="Right" Classes="toolbar" Margin="8,0,0,0" FontSize="12">
                   <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedRight">
                       <StackPanel Spacing="4" MinWidth="240" MaxWidth="340">
-                        <TextBox x:Name="DownloadReferences" PlaceholderText="Ссылки App Store и ID" AcceptsReturn="True" MaxHeight="110" MaxLength="24000" TextWrapping="Wrap" Text="{CompiledBinding Search.References, Mode=TwoWay}" AutomationProperties.Name="Список ссылок App Store и ID" />
-                        <Button Content="Добавить список" ui:ActionIcon.Kind="Plus" Classes="menu-action" Command="{CompiledBinding Search.AddReferencesCommand}" />
                         <Button x:Name="RetryDownloads" ui:ActionIcon.Kind="Refresh" Classes="toolbar menu-action" Padding="8,3" FontSize="12" IsEnabled="{CompiledBinding Search.RetryDownloadsEnabled}" Content="{CompiledBinding Search.RetryDownloadsLabel}" ToolTip.Tip="{CompiledBinding Search.RetryDownloadsTip}" Command="{CompiledBinding Search.RetryDownloadsCommand}" />
                         <Button x:Name="ForgetDownloadErrors" ui:ActionIcon.Kind="Close" Classes="toolbar menu-action" Content="Сбросить ошибки" Padding="8,3" FontSize="12" ToolTip.Tip="Убрать сохранённые ошибки без повторной загрузки" IsEnabled="{CompiledBinding Search.ForgetDownloadErrorsEnabled}" Command="{CompiledBinding Search.ForgetDownloadErrorsCommand}" />
                       </StackPanel>
@@ -162,7 +185,7 @@
         </Grid>
       </TabItem>
       <TabItem x:Name="FilesTab" Header="iPhone и IPA" ui:ActionIcon.Kind="Phone">
-        <Grid Margin="16,12">
+        <Grid Margin="0,16,0,4">
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -282,7 +305,7 @@
             <ui:IconLabel Kind="List" Text="Очередь" Count="{CompiledBinding PendingCount}" />
           </DataTemplate>
         </TabItem.HeaderTemplate>
-        <Grid Margin="16,12" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
+        <Grid Margin="0,16,0,4" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
           <Grid RowDefinitions="Auto,Auto">
             <WrapPanel Grid.Row="1">
               <Button x:Name="ResumeQueue" Content="Продолжить оставшиеся" ui:ActionIcon.Kind="Refresh" Classes="primary" Command="{CompiledBinding Queue.ResumeCommand}" />
@@ -342,7 +365,7 @@
         </Grid>
       </TabItem>
       <TabItem Header="Наборы" ui:ActionIcon.Kind="Layers">
-        <Grid Margin="16,12">
+        <Grid Margin="0,16,0,4">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="300" />
             <ColumnDefinition Width="*" />
@@ -410,7 +433,7 @@
       <TabItem x:Name="SettingsTab" Header="Настройки" ui:ActionIcon.Kind="Settings">
         <Grid x:Name="SettingsHost">
           <ScrollViewer x:Name="SettingsContent" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="24">
+            <StackPanel Margin="0,16,12,0">
               <Border Classes="card" Padding="20" Margin="0,0,0,20">
                 <StackPanel Spacing="10">
                   <TextBlock Text="Настройки и наборы" FontSize="20" FontWeight="SemiBold" />
@@ -550,18 +573,20 @@
         <Grid.ColumnDefinitions>
           <ColumnDefinition />
           <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="120" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
-        <StackPanel>
-          <TextBlock x:Name="Status" Text="{CompiledBinding Status}" Margin="0,0,0,8" TextTrimming="CharacterEllipsis" />
-          <DockPanel Margin="0,0,0,7">
+        <TextBlock x:Name="EngineVersion" Grid.Column="3" FontSize="12" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" IsVisible="{CompiledBinding !IsBusy}" Text="{CompiledBinding Updates.EngineVersion}" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock x:Name="Status" FontSize="13" Foreground="{DynamicResource MutedBrush}" Text="{CompiledBinding Status}" Margin="0,0,0,2" TextTrimming="CharacterEllipsis" />
+          <DockPanel IsVisible="{CompiledBinding IsBusy}" Margin="0,0,0,7">
             <TextBlock x:Name="TransferDetail" Text="{CompiledBinding TransferDetail}" DockPanel.Dock="Right" Foreground="#8CB9FF" FontSize="12" MaxWidth="500" ToolTip.Tip="{CompiledBinding TransferDetail}" TextTrimming="CharacterEllipsis" Margin="10,0,0,0" />
             <TextBlock x:Name="OperationDetail" Text="{CompiledBinding OperationDetail}" ToolTip.Tip="{CompiledBinding ProgressTip}" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
           </DockPanel>
-          <ProgressBar x:Name="Progress" Value="{CompiledBinding Progress}" IsIndeterminate="{CompiledBinding Indeterminate}" Height="4" Minimum="0" Maximum="100" Foreground="#5094FF" Background="#29364C" />
+          <ProgressBar x:Name="Progress" IsVisible="{CompiledBinding IsBusy}" Value="{CompiledBinding Progress}" IsIndeterminate="{CompiledBinding Indeterminate}" Height="4" Minimum="0" Maximum="100" Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource RaisedBrush}" />
         </StackPanel>
         <Button Grid.Column="1" Content="{CompiledBinding PauseLabel}" IsVisible="{CompiledBinding PauseVisible}" Command="{CompiledBinding PauseDownloadCommand}" Margin="8,0,0,0" />
-        <Button x:Name="Cancel" ui:ActionIcon.Kind="Close" Grid.Column="2" Content="Отмена" Command="{CompiledBinding CancelCommand}" Margin="16,0,0,0" />
+        <Button x:Name="Cancel" IsVisible="{CompiledBinding IsBusy}" ui:ActionIcon.Kind="Close" Grid.Column="2" Content="Отмена" Command="{CompiledBinding CancelCommand}" Margin="16,0,0,0" />
       </Grid>
     </StackPanel>
   </Grid>

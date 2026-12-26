@@ -105,12 +105,6 @@ namespace IpaDesktop
             completionSound.Notify(settings.Settings.SoundsEnabled, success, failed);
             if (activeReport != null) { lastReport = activeReport; RenderNotice(); }
         }
-        QueueItemViewModel lastMeasuredItem;
-        double? lastMeasuredPercent;
-        string lastMeasuredTransfer;
-        bool OperationProgressChanged(QueueProgressSnapshot progress) =>
-            lastMeasuredPercent != progress.ItemPercent || lastMeasuredTransfer != progress.TransferText;
-
         /// <summary>Отрисовывает снимок прогресса в UI-потоке без прямого доступа фоновых процессов к Avalonia.</summary>
         void RenderQueue()
         {
@@ -119,15 +113,7 @@ namespace IpaDesktop
             TransferDetail = progress.TransferText;
             ProgressTip = progress.Text;
             if (!progress.Active) return;
-            if (Queue.CurrentItem?.State == QueueItemState.Running &&
-                (OperationProgressChanged(progress) || lastMeasuredItem != Queue.CurrentItem))
-            {
-                lastMeasuredItem = Queue.CurrentItem;
-                lastMeasuredPercent = progress.ItemPercent;
-                lastMeasuredTransfer = progress.TransferText;
-                Queue.Measure(progress.ItemPercent, progress.TransferText);
-                queueDirty = true;
-            }
+            if (Queue.Measure(progress.ItemPercent, progress.TransferText)) queueDirty = true;
             Indeterminate = IsBusy && progress.Indeterminate;
             Progress = progress.Value;
         }

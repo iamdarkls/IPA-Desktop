@@ -126,33 +126,8 @@ namespace IpaDesktop
             var details = new IpaDetails { Account = "Не удалось прочитать" };
             try
             {
-                using (var zip = ZipFile.OpenRead(path))
-                {
-                    details.Account = ReadAccount(zip);
-                    if (zip.Entries.Count > 30000) return details;
-                    var metadata = EntryBytes(zip.GetEntry("iTunesMetadata.plist"));
-                    details.ExternalVersionID = Field(Value(metadata, "softwareVersionExternalIdentifier"));
-                    details.AppStoreID = Field(Value(metadata, "itemId", "itemID", "softwareVersionItemId"));
-                    details.BundleID = Field(Value(metadata, "softwareVersionBundleId", "bundleId"));
-                    details.AppName = Field(Value(metadata, "itemName"));
-                    details.Version = Field(Value(metadata, "bundleShortVersionString", "bundleVersion"));
-                    var apps = zip.Entries.Where(x => System.Text.RegularExpressions.Regex.IsMatch(x.FullName, @"^Payload/[^/]+\.app/Info\.plist$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)).Take(2).ToArray();
-                    if (apps.Length == 1)
-                    {
-                        var info = EntryBytes(apps[0]);
-                        details.BundleID = Field(Value(info, "CFBundleIdentifier")) ?? details.BundleID;
-                        details.AppName = Field(Value(info, "CFBundleDisplayName", "CFBundleName")) ?? details.AppName;
-                        details.Version = Field(Value(info, "CFBundleShortVersionString")) ?? details.Version;
-                        details.Build = Field(Value(info, "CFBundleVersion"));
-                        details.MinimumOS = Field(Value(info, "MinimumOSVersion"));
-                        details.Platforms = Platforms(info);
-                        if (details.Platforms.Length == 0)
-                        {
-                            string platform = Field(Value(info, "DTPlatformName"));
-                            if (platform != null) details.Platforms = new[] { String.Equals(platform, "iphoneos", StringComparison.OrdinalIgnoreCase) ? "iPhoneOS" : platform };
-                        }
-                    }
-                }
+                using var zip = ZipFile.OpenRead(path);
+                ReadArchive(zip, details, requireApp: false);
             }
             catch (Exception e)
             {
@@ -161,6 +136,48 @@ namespace IpaDesktop
             }
             return details;
         }
+        internal static IpaDetails ReadDownload(ZipArchive zip)
+        {
+            var details = new IpaDetails();
+            try { ReadArchive(zip, details, requireApp: true); }
+            catch (Exception error) when (error is XmlException or ArgumentException or OverflowException)
+            {
+                throw new InvalidDataException("Некорректные метаданные IPA.", error);
+            }
+            return details;
+        }
+
+        static void ReadArchive(ZipArchive zip, IpaDetails details, bool requireApp)
+        {
+            details.Account = ReadAccount(zip);
+            if (zip.Entries.Count > 30000) throw new InvalidDataException();
+            var metadata = EntryBytes(zip.GetEntry("iTunesMetadata.plist"));
+            details.ExternalVersionID = Field(Value(metadata, "softwareVersionExternalIdentifier"));
+            details.AppStoreID = Field(Value(metadata, "itemId", "itemID", "softwareVersionItemId"));
+            details.BundleID = Field(Value(metadata, "softwareVersionBundleId", "bundleId"));
+            details.AppName = Field(Value(metadata, "itemName"));
+            details.Version = Field(Value(metadata, "bundleShortVersionString", "bundleVersion"));
+            var apps = zip.Entries.Where(x => System.Text.RegularExpressions.Regex.IsMatch(x.FullName, @"^Payload/[^/]+\.app/Info\.plist$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)).Take(2).ToArray();
+            if (requireApp && apps.Length != 1) throw new InvalidDataException();
+            if (apps.Length == 1)
+            {
+                var info = EntryBytes(apps[0]);
+                var bundle = Field(Value(info, "CFBundleIdentifier"));
+                if (requireApp && bundle == null) throw new InvalidDataException();
+                details.BundleID = bundle ?? details.BundleID;
+                details.AppName = Field(Value(info, "CFBundleDisplayName", "CFBundleName")) ?? details.AppName;
+                details.Version = Field(Value(info, "CFBundleShortVersionString")) ?? details.Version;
+                details.Build = Field(Value(info, "CFBundleVersion"));
+                details.MinimumOS = Field(Value(info, "MinimumOSVersion"));
+                details.Platforms = Platforms(info);
+                if (details.Platforms.Length == 0)
+                {
+                    string platform = Field(Value(info, "DTPlatformName"));
+                    if (platform != null) details.Platforms = new[] { String.Equals(platform, "iphoneos", StringComparison.OrdinalIgnoreCase) ? "iPhoneOS" : platform };
+                }
+            }
+        }
+
         /// <summary>Распознаёт только поле appleId, не принимая название приложения за аккаунт.</summary>
         static bool IsAccountKey(string key)
         {

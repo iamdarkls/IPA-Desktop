@@ -54,12 +54,24 @@ public sealed class QueueItemViewModel : ObservableObject
     }
     internal void NotifyArchived() => Changed(nameof(Status));
     internal void SetPhase(string value) { Phase = value; detail = ""; Changed(nameof(Status)); Changed(nameof(Detail)); }
-    public void Measure(double? value, string metrics)
+    public bool Measure(double? value, string metrics)
     {
-        if (state != QueueItemState.Running) return;
-        percent = value;
-        if (!String.IsNullOrWhiteSpace(metrics)) detail = metrics;
-        Changed(nameof(Progress)); Changed(nameof(ProgressText)); Changed(nameof(Indeterminate)); Changed(nameof(Detail));
+        if (state != QueueItemState.Running) return false;
+        var next = string.IsNullOrWhiteSpace(metrics) ? detail : metrics;
+        if (percent == value && detail == next) return false;
+        if (percent != value)
+        {
+            percent = value;
+            Changed(nameof(Progress));
+            Changed(nameof(ProgressText));
+            Changed(nameof(Indeterminate));
+        }
+        if (detail != next)
+        {
+            detail = next;
+            Changed(nameof(Detail));
+        }
+        return true;
     }
 }
 
@@ -218,7 +230,12 @@ public sealed class OperationQueueViewModel : ObservableObject
         if (item == null || item != current || item.Kind != "Скачивание") return;
         item.SetPhase(phase); Changed(nameof(SelectionDetail));
     }
-    public void Measure(double? percent, string metrics) { current?.Measure(percent, metrics); Changed(nameof(SelectionDetail)); }
+    public bool Measure(double? percent, string metrics)
+    {
+        if (current?.Measure(percent, metrics) != true) return false;
+        Changed(nameof(SelectionDetail));
+        return true;
+    }
     internal void ArchiveSession()
     {
         foreach (var batch in Items.Select(x => x.Batch).Distinct()) batch.Archived = true;

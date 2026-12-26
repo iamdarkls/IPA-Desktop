@@ -181,13 +181,15 @@ public sealed class UiTests(DesktopUiSession session)
    Assert.Equal(2,Find<ItemsControl>(window,"ChosenApps").ItemCount);
    await Task.Delay(50);
    var toolbar=Find<ComboBox>(window,"VersionList");
-   foreach(var name in new[]{"Versions","MoreSearch","AddChosen","Download"})
+   foreach(var name in new[]{"Versions","MoreSearch","AddChosen"})
    {
     var button=Find<Button>(window,name);
     Assert.Equal(toolbar.Bounds.Height,button.Bounds.Height);
     Assert.Equal(toolbar.Bounds.Y,button.Bounds.Y);
    }
    var download=Find<Button>(window,"Download");
+   Assert.True(download.IsEffectivelyVisible);
+   Assert.Equal(toolbar.Bounds.Height, download.Bounds.Height);
    Assert.Equal("Скачать (2)",download.Content);
    Assert.Contains(download.GetVisualDescendants().OfType<TextBlock>(),x=>x.Text=="Скачать (2)");
    Assert.Contains(download.GetVisualDescendants().OfType<AppIcon>(),x=>x.Kind==IconKind.Download);
@@ -354,7 +356,8 @@ public sealed class UiTests(DesktopUiSession session)
  {
   using var fixture=new PairingFixture();var row=fixture.Ipa("Set");AddAccountMetadata(row);
   var binaries=Path.Combine(fixture.Engine.Root,"Versions/fixture/"+RuntimePlatform.ToolFolder);File.WriteAllText(Path.Combine(binaries,RuntimePlatform.ToolName("ipatool.exe")),"fixture");
-  var remote=fixture.Ipa("Remote");AddAccountMetadata(remote,456);
+  var remote = fixture.Ipa("Remote", "<key>CFBundleIdentifier</key><string>com.fixture</string>");
+  AddAccountMetadata(remote, 456);
   fixture.Runner.PreparedIpa=Path.Combine(fixture.Engine.Root,"download-fixture.ipa");File.Move(remote.Path,fixture.Runner.PreparedIpa);
   fixture.Engine.AppSets.AddApps("Local set",new[]{new AppRow{ID="123",Name="Set"},new AppRow{ID="456",Name="Remote"}});
   var desktop=new Desktop(fixture.Engine,false);var window=desktop.Window;window.Show();

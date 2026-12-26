@@ -43,10 +43,10 @@ internal sealed class DownloadWorkspace : IDisposable
         try
         {
             using var zip = ZipFile.OpenRead(path);
-            if (zip.Entries.Count > 30000 || zip.Entries.Count(e =>
-                e.FullName.StartsWith("Payload/", StringComparison.OrdinalIgnoreCase) &&
-                e.FullName.EndsWith(".app/Info.plist", StringComparison.OrdinalIgnoreCase) &&
-                e.FullName.Count(c => c == '/') == 2) != 1)
+            ct.ThrowIfCancellationRequested();
+            var details = IpaMetadata.ReadDownload(zip);
+            if ((details.AppStoreID != null && details.AppStoreID != request.ID) ||
+                (request.VersionID != null && details.ExternalVersionID != null && details.ExternalVersionID != request.VersionID))
                 throw new InvalidDataException();
 
             var buffer = new byte[131072];
@@ -67,11 +67,6 @@ internal sealed class DownloadWorkspace : IDisposable
                 if (length != entry.Length || crc.GetCurrentHashAsUInt32() != entry.Crc32)
                     throw new InvalidDataException();
             }
-            var details = IpaMetadata.ReadDetails(path);
-            if (string.IsNullOrWhiteSpace(details.BundleID) ||
-                (details.AppStoreID != null && details.AppStoreID != request.ID) ||
-                (request.VersionID != null && details.ExternalVersionID != null && details.ExternalVersionID != request.VersionID))
-                throw new InvalidDataException();
             return details;
         }
         catch (InvalidDataException error)

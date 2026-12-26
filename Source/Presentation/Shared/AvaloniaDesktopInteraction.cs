@@ -29,7 +29,7 @@ internal sealed class AvaloniaDesktopInteraction : IDesktopInteraction, IDisposa
         public UiTimer(TimeSpan interval, Action tick) { timer = new() { Interval = interval }; timer.Tick += (_, _) => tick(); timer.Start(); }
         public void Dispose() => timer.Stop();
     }
-    static readonly string[] MenuNames = { "MoreAccount", "MoreSearch", "MoreDownloads", "MoreDevice", "MoreFiles", "MoreGui", "MoreEngine", "MoreTools", "MoreQueue" };
+    static readonly string[] MenuNames = { "ImportList", "MoreAccount", "MoreSearch", "MoreDownloads", "MoreDevice", "MoreFiles", "MoreGui", "MoreEngine", "MoreTools", "MoreQueue" };
     public void BindMenus(DesktopViewModel model)
     {
         ownerTasks = model.Tasks;

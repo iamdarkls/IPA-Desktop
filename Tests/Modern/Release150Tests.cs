@@ -63,6 +63,15 @@ public sealed class Release150Tests
                 metadata.Write("<plist><dict><key>itemId</key><integer>456</integer></dict></plist>");
             }
             Assert.Throws<InvalidDataException>(() => DownloadWorkspace.Validate(path, item, Token));
+            using (var zip = ZipFile.Open(path, ZipArchiveMode.Update))
+            {
+                zip.GetEntry("Payload/Test.app/Info.plist")!.Delete();
+                zip.CreateEntry("Payload/Test.app/Info.plist");
+                zip.GetEntry("iTunesMetadata.plist")!.Delete();
+                using var metadata = new StreamWriter(zip.CreateEntry("iTunesMetadata.plist").Open());
+                metadata.Write("<plist><dict><key>softwareVersionBundleId</key><string>com.test</string></dict></plist>");
+            }
+            Assert.Throws<InvalidDataException>(() => DownloadWorkspace.Validate(path, item, Token));
             File.WriteAllText(path, "broken");
             Assert.Throws<InvalidDataException>(() => DownloadWorkspace.Validate(path, item, Token));
         }

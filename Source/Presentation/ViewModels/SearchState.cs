@@ -41,6 +41,10 @@ public sealed partial class SearchViewModel
     public string ChosenCount { get => chosenCount; set { if (Set(ref chosenCount, value)) RefreshCommands(); } }
     string downloadLabel = "Скачать (0)";
     public string DownloadLabel { get => downloadLabel; set { if (Set(ref downloadLabel, value)) RefreshCommands(); } }
+    string emptyTitle = "Поиск приложений";
+    public string EmptyTitle { get => emptyTitle; private set => Set(ref emptyTitle, value); }
+    bool selectionPanelVisible;
+    public bool SelectionPanelVisible { get => selectionPanelVisible; private set => Set(ref selectionPanelVisible, value); }
     string searchSetStatus = "Выберите набор или введите новое название";
     public string SearchSetStatus { get => searchSetStatus; set { if (Set(ref searchSetStatus, value)) RefreshCommands(); } }
     string searchSet = "";
@@ -66,7 +70,7 @@ public sealed partial class SearchViewModel
     {
         AddReferencesCommand?.SetAvailability(() => !busy && !String.IsNullOrWhiteSpace(References));
         SearchCommand?.SetAvailability(() => !busy && SearchEnabled);
-        VersionsCommand?.SetAvailability(() => !busy && true);
+        VersionsCommand?.SetAvailability(() => !busy && VersionTableEnabled);
         CompatibleCommand?.SetAvailability(() => !busy && VersionTableEnabled);
         VersionTableCommand?.SetAvailability(() => !busy && VersionTableEnabled);
         VersionInfoCommand?.SetAvailability(() => !busy && VersionInfoEnabled);
