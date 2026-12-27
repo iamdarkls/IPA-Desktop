@@ -1,7 +1,7 @@
-## IPA Desktop Device Tools 1.0.11
+## IPA Desktop Device Tools 1.0.12
 
 Автоматическое обновление стабильных исходников:
 
-- **libplist**: 2.8.1 → [2.9.0](https://github.com/libimobiledevice/libplist/releases/tag/2.9.0), ревизия `aae32844f2d4`.
+- **libplist**: 2.9.0 → [2.9.1](https://github.com/libimobiledevice/libplist/releases/tag/2.9.1), ревизия `dcf76c448032`.
 
 Windows x64-комплект публикуется после сборки, проверки DLL и совместимости команд. Предыдущие релизы сохраняются для отката. Лицензии и исходники приложены.
